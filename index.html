@@ -675,10 +675,10 @@ function expV(){const all=S.meds.filter(m=>mem(m.mid));const A=expAlerts().sort(
 function addV(){if(!D)newDraft();if(!S.members.length)return `<div class="empty"><b>أضف شخص أول</b><button class="btn" data-a="newMember" style="margin-top:8px">${I.plus} إضافة شخص</button></div>`;
  const f=k=>D.from[k]?`<span class="tagimg">من الصورة — تأكد</span>`:'';const c=k=>D.from[k]?'input img':'input';
  return `<div class="g"><p class="label">لمين الدواء؟</p><div class="chips">${S.members.map(m=>`<button class="chip ${D.mid===m.id?'on':''}" data-a="dMid" data-v="${m.id}"><i style="background:${D.mid===m.id?'#fff':m.color}"></i>${esc(m.name)}</button>`).join('')}</div></div>
- ${D.editId?'':`<button class="shot" data-a="shoot">${D.photo?`<img src="${D.photo}" alt="">`:`${I.cam}<span>صوّر العبوة أو الوصفة</span>`}${D.reading?'<span class="reading">جاري قراءة الصورة…</span>':''}</button>
+ ${D.editId?'':`<button class="shot" data-a="shoot">${D.photo?`<img src="${D.photo}" alt="">`:`${I.cam}<span>صوّر العبوة أو الوصفة</span>`}${D.reading?'<span class="reading">جاري قراءة الصورة… (أول مرة تاخذ ثواني)</span>':''}</button>
  <button class="tbtn" data-a="pick" style="padding:4px 10px 8px">أو ارفع صورة من الألبوم</button>
  ${D.res?`<div class="res ${D.res.ok?'ok':'bad'}">${D.res.msg}</div>`:''}`}
- <div class="g"><p class="label">اسم الدواء ${f('name')}</p><input class="${c('name')}" data-f="name" value="${esc(D.name)}" placeholder="كما هو مكتوب على العبوة"></div>
+ <div class="g"><p class="label">اسم الدواء ${f('name')}</p><input class="${c('name')}" data-f="name" value="${esc(D.name)}" placeholder="كما هو مكتوب على العبوة">${D.cands&&D.cands.length?`<p class="label" style="margin:6px 0 4px;font-weight:500">كلمات من الصورة — اضغط على اسم الدواء:</p><div class="chips">${D.cands.map((t,i)=>`<button class="chip ${D.name===t?'on':''}" data-a="pickName" data-v="${i}" dir="auto">${esc(t)}</button>`).join('')}</div>`:''}</div>
  <div class="row"><div class="g"><p class="label">التركيز ${f('strength')}</p><input class="${c('strength')}" data-f="strength" value="${esc(D.strength)}" placeholder="500 ملغ"></div><div class="g"><p class="label">الجرعة</p><div class="row" style="gap:4px"><input class="input" style="flex:.8" data-f="perDose" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(D.perDose)}"><select class="input" data-f="unit">${[...new Set(Object.values(UNITOF))].map(u=>`<option ${D.unit===u?'selected':''}>${u}</option>`).join('')}</select></div></div></div>
  <div class="g"><p class="label">المواعيد</p><div class="seg" style="margin-bottom:6px"><button class="${!D.asNeeded?'on':''}" data-a="dAsn" data-v="0">مواعيد ثابتة</button><button class="${D.asNeeded?'on':''}" data-a="dAsn" data-v="1">عند الحاجة</button></div>
  ${D.asNeeded?'':`<div class="times">${D.times.map((t,i)=>`<span class="time"><input type="time" data-t="${i}" value="${t}"><button data-a="rmTime" data-v="${i}" aria-label="حذف">${I.x}</button></span>`).join('')}<button class="addtime" data-a="addTime">+ موعد</button></div>`}</div>
@@ -772,7 +772,7 @@ function shrink(file,max=560){return new Promise((res,rej)=>{const r=new FileRea
 async function onPhoto(file){if(!file||!D)return;try{D.photo=await shrink(file)}catch(e){toast('ما قدرنا نفتح الصورة');return}
  if(tab!=='add'){hist.push([tab,cur]);tab='add';cur={};window.scrollTo(0,0)}
  D.res=null;D.from={};D.source='photo';let lim=null;try{lim=sampler&&await sampler.limits()}catch(e){}
- if(!sampler||!(lim&&lim.images)){D.res={ok:false,msg:'انحفظت الصورة. القراءة التلقائية تشتغل داخل تطبيق Claude؛ هني اكتب البيانات من العبوة.'};render();return}
+ if(!sampler||!(lim&&lim.images)){await ocrPhoto(file);return}
  D.reading=true;render();
  const prompt=`You are reading a photo of a medicine package, label or prescription for a family medication organizer. Copy ONLY what is clearly printed. Never guess, infer, complete or translate drug names. If a field is not clearly legible or not present, return null. Return ONLY this JSON:
 {"legible":true|false,"name":string|null,"strength":string|null,"form":"حبوب"|"كبسولة"|"شراب"|"قطرة"|"بخاخ"|"إبرة"|"كريم"|"أخرى"|null,"usage":string|null,"ingredient":string|null,"expiry":"YYYY-MM-DD"|null}
@@ -782,6 +782,28 @@ async function onPhoto(file){if(!file||!D)return;try{D.photo=await shrink(file)}
   if(D.from.form)D.unit=UNITOF[D.form];
   D.res=D.from.name?{ok:true,msg:`قرينا: ${esc(D.name)}${D.strength?' · '+esc(D.strength):''} — راجع الحقول الخضراء.`}:{ok:false,msg:'الصورة مو واضحة لقراءة اسم الدواء — ما راح نخمّن. أعد التصوير أو اكتب يدويًا.'};
  }catch(e){D.reading=false;D.res={ok:false,msg:e&&e.code==='not_granted'?'ما انسمح بقراءة الصورة. اكتب البيانات يدويًا.':'ما قدرنا نقرا الصورة الحين. أعد المحاولة أو اكتبها يدويًا.'}}
+ render()}
+
+// ===== قراءة الصورة على الجهاز (للموقع) — Tesseract.js مجاني بدون مفاتيح =====
+function loadOCR(){return window.Tesseract?Promise.resolve(window.Tesseract):new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=no;document.head.appendChild(sc)})}
+const STOP=/^(tablets?|film[- ]?coated|capsules?|caps|tabs?|exp(iry)?|lot|batch|b\.?no|mfg|mfd|manufactured|keep|store|rx|only|each|contains?|www|made|in|for|oral|use|dose|pack|box|net|qty|ml|mg|mcg)$/i;
+const FORMWORDS=[[/tablet|tab\b|قرص|أقراص|اقراص/i,'حبوب'],[/capsul|كبسول/i,'كبسولة'],[/syrup|suspension|شراب|معلق/i,'شراب'],[/drop|قطر/i,'قطرة'],[/spray|inhal|بخاخ/i,'بخاخ'],[/inject|ampoule|vial|حقن|إبر/i,'إبرة'],[/cream|ointment|gel|كريم|مرهم|جل/i,'كريم']];
+function lastDay(y,m){return new Date(y,m,0).getDate()}
+function parseOCR(text){const out={},lines=text.split(/\n+/).map(l=>l.replace(/[|_~`«»"“”]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);const all=lines.join(' ');
+ const st=all.match(/(\d+(?:[.,]\d+)?)\s?(mg|mcg|µg|g|ml|iu|ملغ|مجم|ملجم|مل|وحدة)\b(?:\s?\/\s?(\d+(?:[.,]\d+)?)\s?(ml|مل))?/i);if(st)out.strength=st[0].replace(/\s+/g,' ').trim();
+ const ex=all.match(/(?:exp(?:iry)?\.?|e\.?xp\.?|use before|ينتهي|الانتهاء)[^0-9]{0,6}(\d{1,2})[\/\-. ](\d{2,4})(?:[\/\-. ](\d{2,4}))?/i);
+ if(ex){let a=+ex[1],b=+ex[2],c=ex[3]?+ex[3]:null,y,m,d;if(c){d=a;m=b;y=c}else{m=a;y=b}if(y<100)y+=2000;if(m>=1&&m<=12&&y>=2020&&y<=2045){d=d&&d<=31?d:lastDay(y,m);out.expiry=`${y}-${pad(m)}-${pad(d)}`}}
+ if(!out.expiry){const e2=all.match(/(?:exp(?:iry)?\.?)[^0-9]{0,6}(20\d{2})[\/\-.](\d{1,2})/i);if(e2){const y=+e2[1],m=+e2[2];if(m>=1&&m<=12)out.expiry=`${y}-${pad(m)}-${pad(lastDay(y,m))}`}}
+ for(const [re,f] of FORMWORDS)if(re.test(all)){out.form=f;break}
+ const c=[];lines.forEach((l,i)=>{const w=l.split(' ').filter(x=>/[A-Za-z؀-ۿ]{3,}/.test(x)&&!STOP.test(x.replace(/[^A-Za-z]/g,'')));if(!w.length)return;const cand=w.slice(0,3).join(' ').replace(/[^A-Za-z؀-ۿ0-9 \-]/g,'').trim();if(cand.length<3||cand.length>32)return;const letters=cand.replace(/[^A-Za-z]/g,''),up=letters?letters.replace(/[^A-Z]/g,'').length/letters.length:0;const sc=up*2+Math.min(cand.length,14)/7-i*.25;if(!c.some(x=>x.t.toLowerCase()===cand.toLowerCase()))c.push({t:cand,sc})});
+ out.cands=c.sort((a,b)=>b.sc-a.sc).slice(0,4).map(x=>x.t);return out}
+async function ocrPhoto(file){D.reading=true;render();let T;try{T=await loadOCR()}catch(e){D.reading=false;D.res={ok:false,msg:'ما قدرنا نحمّل قارئ الصور — تأكد من الإنترنت أو اكتب البيانات يدويًا.'};render();return}
+ try{const r=await T.recognize(file,'eng');D.reading=false;const P=parseOCR((r&&r.data&&r.data.text)||'');
+  ['strength','expiry','form'].forEach(k=>{if(P[k]){D[k]=P[k];D.from[k]=1}});if(D.from.form)D.unit=UNITOF[D.form];
+  D.cands=P.cands||[];
+  const got=[D.from.strength&&'التركيز',D.from.expiry&&'الصلاحية',D.from.form&&'الشكل'].filter(Boolean);
+  D.res=D.cands.length||got.length?{ok:true,msg:`قرينا الصورة${got.length?` وعبّينا: ${got.join('، ')}`:''}. ${D.cands.length?'اختر اسم الدواء من الكلمات تحت خانة الاسم أو اكتبه.':'اكتب اسم الدواء.'} راجع كل شي مع العلبة.`}:{ok:false,msg:'الصورة مو واضحة — ما راح نخمّن. أعد التصوير بإضاءة أوضح أو اكتب البيانات يدويًا.'};
+ }catch(e){D.reading=false;D.res={ok:false,msg:'ما قدرنا نقرا الصورة. أعد المحاولة أو اكتبها يدويًا.'}}
  render()}
 ['cam','pick'].forEach(id=>$('#'+id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(photoFor==='rep')onReport(f);else onPhoto(f)}));
 async function onReport(file){if(!file)return;let ph;try{ph=await shrink(file,1000)}catch(e){toast('ما قدرنا نفتح الصورة');return}armed='';sheet={t:'rep',draft:{id:uid(),mid:rf||(pinned()||{}).id||'',type:'تقرير',title:'',date:today(),photo:ph}};renderSheet()}
@@ -819,6 +841,7 @@ const A={
  addDose(v){sheet={t:'addChoice',mid:v||''};renderSheet()},
  addManual(v){sheet=null;go('add',{mid:v})},
  dMid(v){D.mid=v;render()},
+ pickName(i){D.name=D.cands[+i];D.from.name=1;render()},
  shoot(){if(!D.reading){photoFor='med';$('#cam').click()}},pick(){photoFor='med';$('#pick').click()},
  repShoot(){photoFor='rep';$('#cam').click()},repPick(){photoFor='rep';$('#pick').click()},
  rf(v){rf=v;render()},
