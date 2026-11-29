@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#005A49">
+<meta name="apple-mobile-web-app-title" content="Dawakhana">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Dawakhana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: simple, big, calm family medicine box — FAKKAH family
+   IDEA: the open medicine box: people, the home pharmacy, and my doses on one page
+   PICTURE: the real logo opening at launch; big square tiles in three bands
+   COLOUR and TYPE: logo green #005A49 + mint #1ECE81; IBM Plex Sans Arabic 17px base
+   LAYOUT: home split into three thirds, 5-tab bar, every option lives in settings */
+:root{color-scheme:light dark;
+  --brand:#005A49;--mint:#1ECE81;--gold:#F5B800;
+  --bg:light-dark(#F1F5F3,#06130F);--card:light-dark(#FFFFFF,#10231D);--card2:light-dark(#F4F7F6,#18302A);
+  --ink:light-dark(#0C2A22,#ECF5F2);--muted:light-dark(#5E716B,#94ACA4);--line:light-dark(#DCE5E1,#24423B);
+  --soft:light-dark(#E0F3EA,#123A30);--acc:light-dark(#006E57,#3EDC97);
+  --amber:#C97F00;--amber-soft:light-dark(#FFF1D6,#3A2F14);
+  --red:#D93F44;--red-soft:light-dark(#FDE9E9,#40202A);
+  --shadow:0 1px 2px rgba(0,50,40,.05),0 3px 10px rgba(0,50,40,.06);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro","SF Arabic","Geeza Pro",Tahoma,sans-serif;letter-spacing:-.1px;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg{display:block}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+.en{font-family:Montserrat,sans-serif;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.icon{display:inline-block;flex-shrink:0;border-radius:22%;overflow:hidden;background:var(--brand)}
+.icon img{width:100%;height:100%;display:block}
+.fakkah{direction:ltr;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:2px;font-size:11px;display:inline-flex;align-items:center;gap:6px;opacity:.75}
+
+/* ---------- الانترو: نفس الشعار ينفتح ---------- */
+.splash{position:fixed;inset:0;background:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:60;transition:opacity .3s;cursor:pointer}
+.splash.out{opacity:0}
+.logo{position:relative;width:180px;height:171px;border-radius:22%;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.logo img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.logo .lid{transform-origin:19.2% 52.8%;transform:scaleY(.2) rotate(36deg);animation:lid .55s .4s cubic-bezier(.3,1.45,.5,1) forwards}
+.logo .cal{transform:translateY(37%);animation:cal .5s .75s cubic-bezier(.25,1.45,.5,1) forwards}
+.splash h1{font-size:34px;margin:14px 0 0;opacity:0;animation:up .4s 1.15s forwards}
+.splash .by{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom))}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes lid{to{transform:scaleY(1) rotate(0deg)}}
+@keyframes cal{to{transform:translateY(0)}}
+@keyframes up{from{transform:translateY(8px);opacity:0}to{opacity:1;transform:none}}
+
+/* ---------- صفحات البداية ---------- */
+.page{padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+.ptop{display:flex;align-items:center;gap:8px;min-height:38px;margin-bottom:6px}
+.h1{font-size:25px;line-height:1.2;font-weight:700;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 10px;font-size:16px}
+.steps{display:grid;gap:6px;margin-bottom:8px}
+.stp{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:9px 10px;box-shadow:var(--shadow)}
+.stp i{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;font-weight:700}
+.stp i svg{width:22px;height:22px}
+.stp b{display:block}.stp span{color:var(--muted);font-size:14.5px;display:block;line-height:1.35}
+.safe{display:flex;gap:8px;background:var(--amber-soft);color:light-dark(#704700,#F3C462);border-radius:14px;padding:9px 11px;font-size:14.5px;line-height:1.5;margin-bottom:8px}
+.safe svg{width:20px;height:20px;flex:none;margin-top:2px}
+.spacer{flex:1}
+.notice{background:var(--card);border-radius:18px;padding:18px 14px;box-shadow:var(--shadow);text-align:center;margin:auto 0}
+.notice p{color:var(--muted);margin:6px 0 14px;line-height:1.7}
+
+/* ---------- عناصر ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:17px}
+.btn:active{transform:scale(.98)}
+.btn.soft{background:var(--soft);color:var(--acc)}
+.btn.red{background:var(--red-soft);color:var(--red)}
+.btn.sm{min-height:44px;font-size:16px}
+.btn[style*="width:auto"]{flex:none}
+.btn[disabled]{opacity:.45}
+.btn svg{width:21px;height:21px;flex:none}
+.tbtn{display:block;margin:0 auto;color:var(--acc);font-weight:600;padding:10px}
+.label{font-size:15px;font-weight:600;color:var(--muted);margin:0 0 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.input{width:100%;height:50px;padding:0 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);outline:none}
+.input:focus{border-color:var(--acc)}
+.input.img{border-color:var(--mint)}
+.g{margin-bottom:9px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+select.input{appearance:none;-webkit-appearance:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;padding:0 14px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);font-size:16px;font-weight:500;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chip i{width:11px;height:11px;border-radius:50%}
+.tagimg{font-size:12px;font-weight:700;color:var(--acc);background:var(--soft);border-radius:6px;padding:0 6px}
+
+/* ---------- الهيدر والشريط ---------- */
+.head{background:var(--brand);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.head .t{flex:1;font-size:21px;font-weight:700;display:flex;align-items:center;gap:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.hbtn svg{width:22px;height:22px}
+.hbtn.on{background:#fff;color:var(--brand)}
+main{padding:8px 10px calc(84px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:4px 2px calc(4px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -4px 18px rgba(0,50,40,.06)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;white-space:nowrap;color:var(--muted);padding:5px 0;position:relative;min-height:54px;font-weight:600}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--acc)}
+nav.tabs button.on::before{content:"";position:absolute;top:-4px;width:22px;height:3px;border-radius:2px;background:var(--acc)}
+nav.tabs .homeb{margin-top:-24px}
+nav.tabs .homeb .hc{width:58px;height:58px;border-radius:50%;background:linear-gradient(150deg,#0A7A61,#005A49);color:#fff;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg);box-shadow:0 8px 20px rgba(0,90,73,.35)}
+nav.tabs .homeb .hc svg{width:27px;height:27px}
+nav.tabs .homeb.on::before{display:none}
+nav.tabs .homeb.on .hc{background:linear-gradient(150deg,#1ECE81,#0A8A68)}
+.badge{position:absolute;top:1px;inset-inline-end:calc(50% - 22px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:0 5px;min-width:19px;height:19px;line-height:19px;text-align:center}
+/* ---------- البطل والخانات الأربع ---------- */
+.head.home{position:relative;top:auto;z-index:1;overflow:hidden;flex-wrap:wrap;padding-bottom:26px;background:radial-gradient(circle at 12% -20%,rgba(30,206,129,.45),transparent 45%),radial-gradient(circle at 95% 120%,rgba(245,184,0,.18),transparent 40%),linear-gradient(165deg,#00785F,#005A49 55%,#004638)}
+.head.home::after{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 15v14M15 22h14' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.head.home>*{position:relative;z-index:1}
+.hero{flex-basis:100%;display:flex;align-items:center;gap:10px;margin-top:4px}
+.hring{width:54px;height:54px;flex:none;position:relative}
+.hring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.hring .c b{font-size:16px;direction:ltr}.hring .c span{display:none}
+.hero .who{flex:1}
+.hero .who b{font-size:19px;display:flex;align-items:center;gap:6px;line-height:1.2}
+.hero .who b svg{width:16px;height:16px;color:var(--gold)}
+.hero .who span{font-size:14.5px;opacity:.85;display:block;line-height:1.4}
+.switch{flex-basis:100%;display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.switch::-webkit-scrollbar{display:none}
+.switch button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 4px;border-radius:18px;background:rgba(255,255,255,.13);color:#fff;font-size:15px;font-weight:600}
+.switch button i{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.7)}
+.switch button.on{background:#fff;color:var(--brand)}
+.switch button.on i{border-color:transparent}
+main.mhome{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.quad{display:flex;flex-direction:column;gap:7px;min-height:calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.topband{flex:.62;min-height:78px;border-radius:20px;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px;position:relative;overflow:hidden;background:radial-gradient(circle at 10% -30%,rgba(30,206,129,.35),transparent 50%),linear-gradient(160deg,#00513F,#003429 70%,#00281F);box-shadow:0 8px 22px rgba(0,40,30,.25)}
+.topband::after{content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 14v12M14 20h12' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.topband>*{position:relative;z-index:1}
+.topband .icon{width:54px;height:51px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.topband .nm{flex:1;line-height:1.1}
+.topband .nm b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:26px;direction:ltr;text-align:right}
+.topband .nm span{font-size:14px;opacity:.75}
+.ms.cur{box-shadow:inset 0 0 0 2.5px var(--acc)}
+.qc{flex:1;background:var(--card);border-radius:18px;padding:7px 9px 9px;box-shadow:0 2px 4px rgba(0,50,40,.05),0 8px 22px rgba(0,50,40,.08);display:flex;flex-direction:column}
+.qh{display:flex;align-items:center;gap:8px;margin-bottom:5px;width:100%;text-align:start}
+.qh .qi{width:28px;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.qh .qi svg{width:19px;height:19px}
+.qh b{flex:1;font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qh em{font-style:normal;font-size:13px;font-weight:700;border-radius:8px;padding:0 7px;line-height:22px}
+.mini{display:flex;gap:7px;flex:1;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+.mini::-webkit-scrollbar{display:none}
+.ms{flex:none;width:80px;min-height:70px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;position:relative;font-weight:600;font-size:13.5px;line-height:1.2;text-align:center;overflow:hidden}
+.ms .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.ms .av{width:32px;height:32px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.ms .mi{width:30px;height:30px;border-radius:11px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ms .mi svg{width:22px;height:22px}.ms .mi img{width:100%;height:100%;object-fit:cover}
+.ms .dot{position:absolute;top:6px;inset-inline-start:6px;width:9px;height:9px;border-radius:50%}
+.ms .pin{position:absolute;top:5px;inset-inline-start:5px;width:18px;height:18px;border-radius:6px;background:var(--gold);color:#3A2A00;display:flex;align-items:center;justify-content:center}
+.ms .pin svg{width:11px;height:11px}
+.ms.add{border:2px dashed var(--line);color:var(--acc);background:transparent!important}
+.ms.add svg{width:24px;height:24px}
+.ms.dose{padding-top:10px}
+.ms.dose .tm{font-size:17px;font-weight:700;direction:ltr;line-height:1}
+.ms.dose .ap{display:none}
+.ms.dose .ok{position:absolute;top:4px;inset-inline-start:4px;width:18px;height:18px;border-radius:7px;border:2px solid currentColor;opacity:.5;display:flex;align-items:center;justify-content:center}
+.ms.dose .ok svg{width:13px;height:13px}
+.ms.dose.taken{background:var(--mint)!important;color:#00321F}
+.ms.dose.taken .ok{opacity:1;background:#fff;border-color:#fff}
+.ms.dose.late{box-shadow:inset 0 0 0 2px var(--amber)}
+.ms.empty2{flex:1;width:auto;color:var(--muted);font-weight:500;font-size:14px}
+.qnote{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+.hbtn{position:relative}.hbtn .badge{top:-4px;inset-inline-end:-4px}
+.nt{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.nt:last-child{border:0}
+.nt .ni{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.nt .ni svg{width:21px;height:21px}
+.nt .tx{flex:1;text-align:start}
+.nt small{display:block;color:var(--muted);font-size:14px}
+.rep{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:15px;padding:8px;margin-bottom:6px;box-shadow:var(--shadow);width:100%;text-align:start}
+.rep img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2)}
+.bigimg{width:100%;border-radius:14px;display:block;margin-bottom:8px;background:var(--card2)}
+.acct{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);margin-bottom:8px}
+.acct .av2{width:58px;height:58px}
+.acct b{font-size:20px;display:block}.acct span{color:var(--muted);font-size:14.5px}
+.label2{font-size:15px;font-weight:700;color:var(--muted);margin:10px 4px 5px}
+nav.tabs button svg{width:25px;height:25px}
+nav.tabs button.on{color:var(--acc);font-weight:700}
+.badge{position:absolute;top:1px;inset-inline-end:calc(50% - 24px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:0 5px;min-width:19px;height:19px;line-height:19px;text-align:center}
+
+/* ---------- الرئيسية: ثلاث أثلاث ---------- */
+.thirds{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 56px - 70px - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.third{flex:1;background:var(--card);border-radius:18px;padding:10px 10px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.third .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.third .hd b{font-size:20px;display:flex;align-items:center;gap:8px}
+.third .hd b svg{width:22px;height:22px;color:var(--acc)}
+.third .hd button{font-size:15px;color:var(--acc);font-weight:600;padding:4px 2px}
+.tiles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;align-items:stretch}
+.tiles::-webkit-scrollbar{display:none}
+.sq{flex:none;width:96px;min-height:104px;border-radius:16px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;position:relative;text-align:center;font-weight:600;font-size:15px;line-height:1.25}
+.sq .av{width:50px;height:50px;border-radius:15px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:700}
+.sq .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.sq .ic{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sq .ic svg{width:30px;height:30px}.sq .ic img{width:100%;height:100%;object-fit:cover}
+.sq .pin{position:absolute;top:6px;inset-inline-start:6px;width:22px;height:22px;border-radius:7px;background:var(--gold);color:#3A2A00;display:flex;align-items:center;justify-content:center}
+.sq .pin svg{width:13px;height:13px}
+.sq .dot{position:absolute;top:8px;inset-inline-start:8px;width:11px;height:11px;border-radius:50%}
+.sq.add{border:2px dashed var(--line);background:transparent;color:var(--acc)}
+.sq.add .plus{width:50px;height:50px;border-radius:15px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.sq.add .plus svg{width:28px;height:28px}
+.sq.dose .tm{font-size:21px;font-weight:700;direction:ltr;line-height:1}
+.sq.dose .ap{font-size:12px;color:var(--muted);font-weight:500}
+.sq.dose.taken{background:var(--soft)}
+.sq.dose.taken .tm{color:var(--acc)}
+.sq.dose .ok{position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.sq.dose.taken .ok{background:var(--mint);border-color:var(--mint);color:#00321F}
+.sq.dose.late .ok{border-color:var(--amber)}
+.sq.dose .ok svg{width:15px;height:15px}
+.hint{font-size:13.5px;color:var(--muted);margin:6px 2px 0}
+
+/* ---------- القوائم ---------- */
+.sec{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px}
+.sec b{font-size:19px}.sec span{font-size:14px;color:var(--muted)}
+.item{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:15px;padding:8px 10px;margin-bottom:6px;box-shadow:var(--shadow);width:100%;text-align:start}
+.item.off{opacity:.5}
+.tile{width:50px;height:50px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile svg{width:30px;height:30px}.tile img{width:100%;height:100%;object-fit:cover}
+.av2{width:50px;height:50px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex:none}
+.info{flex:1;display:block}
+.nm1{font-weight:700;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt1{font-size:14.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:13px;padding:2px 9px;border-radius:8px;font-weight:700;white-space:nowrap;flex:none}
+.t-ok{background:var(--soft);color:var(--acc)}
+.t-low{background:var(--amber-soft);color:var(--amber)}
+.t-exp{background:var(--red-soft);color:var(--red)}
+.t-out{background:var(--card2);color:var(--muted)}
+.chk{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.chk svg{width:22px;height:22px}
+.chk.taken{background:var(--mint);border-color:var(--mint);color:#00321F}
+.chk.skipped{background:var(--card2)}
+.chk.late{border-color:var(--amber);color:var(--amber)}
+.tm1{width:58px;flex:none;text-align:center;font-weight:700;font-size:18px;line-height:1.1;direction:ltr}
+.tm1 small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.item.taken .nm1{text-decoration:line-through;opacity:.6}
+.empty{text-align:center;color:var(--muted);padding:16px 10px;background:var(--card);border-radius:16px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 12px;height:52px;margin-bottom:8px}
+.search svg{width:21px;height:21px;color:var(--muted);flex:none}
+.search input{border:0;outline:0;background:none;width:100%;height:100%}
+.expd{flex:none;text-align:center;min-width:76px;border-radius:12px;padding:4px 6px}
+.expd b{display:block;font-size:15px;direction:ltr}.expd span{font-size:12.5px;font-weight:600}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pgrid .sq{width:auto;background:var(--card);box-shadow:var(--shadow)}
+.pgrid .sq.add{background:transparent;box-shadow:none}
+.phead{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);margin-bottom:6px}
+.phead .av2{width:60px;height:60px;font-size:26px}
+.phead b{font-size:22px;display:block;line-height:1.2}
+.phead span{color:var(--muted);font-size:15px}
+
+/* ---------- الإضافة ---------- */
+.shot{position:relative;height:150px;border-radius:18px;background:#052A21;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px;width:100%;margin-bottom:6px;font-size:16px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot svg{width:40px;height:40px;position:relative}
+.shot span{position:relative}
+.shot .reading{position:absolute;inset:0;background:rgba(0,30,22,.6);display:flex;align-items:center;justify-content:center;font-weight:700}
+.res{border-radius:13px;padding:9px 11px;font-size:15px;line-height:1.5;margin-bottom:8px}
+.res.ok{background:var(--soft);color:var(--acc)}.res.bad{background:var(--amber-soft);color:light-dark(#704700,#F3C462)}
+.times{display:flex;gap:6px;flex-wrap:wrap}
+.time{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:13px;height:48px;padding:0 4px}
+.time input{border:0;background:none;outline:0;width:110px;height:44px;direction:ltr;text-align:center}
+.time button{width:30px;height:30px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.time button svg{width:16px;height:16px}
+.addtime{height:48px;padding:0 14px;border-radius:13px;border:1.5px dashed var(--line);color:var(--acc);font-weight:700}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
+.wd button{height:40px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:600}
+.wd button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+details.more{background:var(--card);border-radius:14px;padding:0 12px;margin-bottom:9px;border:1.5px solid var(--line)}
+details.more summary{padding:12px 0;font-weight:700;color:var(--acc);cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+.confirm{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:2px 0 9px;width:100%;text-align:start;font-size:15px;line-height:1.5}
+.confirm.on{border-color:var(--mint);background:var(--soft)}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.box svg{width:16px;height:16px}
+.confirm.on .box{background:var(--brand);border-color:var(--brand)}
+
+/* ---------- نوافذ وإعدادات ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,20,15,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:8px 14px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:slide .22s ease-out}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.sheet h3{margin:0 0 8px;font-size:21px;display:flex;align-items:center;gap:10px}
+@keyframes fade{from{opacity:0}}@keyframes slide{from{transform:translateY(40px)}}
+.card{background:var(--card);border-radius:16px;padding:4px 12px;box-shadow:var(--shadow);margin-bottom:8px}
+.set{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);width:100%;text-align:start;min-height:54px}
+.set:last-child{border:0}
+.set .si{width:36px;height:36px;border-radius:11px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.set .si svg{width:20px;height:20px}
+.set .tx{flex:1}
+.set small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--brand)}.sw.on::after{right:23px}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;padding:7px 9px;border-radius:9px;font-size:15px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.kv:last-child{border:0}.kv span{color:var(--muted);flex:none}.kv b{font-weight:600;text-align:end}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.stepper button svg{width:18px;height:18px}
+.stepper b{min-width:44px;text-align:center;font-size:20px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:38px;height:38px;border-radius:11px;border:3px solid transparent}
+.swatches button.on{border-color:var(--ink)}
+.toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:16px;font-weight:500;opacity:0;transition:.25s;z-index:70;max-width:92vw;text-align:center;display:flex;gap:12px;align-items:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:var(--mint);font-weight:700}
+.demo{font-size:13.5px;color:var(--muted);text-align:center;margin:6px 0 0}
+
+/* ================= v6: تصميم الرئيسية ================= */
+body{background:radial-gradient(120% 50% at 50% 0%,light-dark(#E3F3EC,#0B2A22),transparent 70%),var(--bg);background-attachment:fixed}
+main.mhome{padding:calc(10px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom))}
+.quad{gap:10px;min-height:calc(100dvh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.topband{flex:.55;min-height:76px;border-radius:24px;padding:12px 14px;gap:12px;background:radial-gradient(120% 140% at 0% 0%,rgba(30,206,129,.32),transparent 55%),radial-gradient(80% 120% at 100% 120%,rgba(245,184,0,.16),transparent 60%),linear-gradient(155deg,#004D3C,#00302A 60%,#00221D);box-shadow:0 10px 30px -8px rgba(0,45,35,.55)}
+.topband .icon{width:52px;height:50px;border-radius:15px;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.3)}
+.topband .nm b{font-size:25px;letter-spacing:.3px;direction:rtl;text-align:start}
+.topband .nm span{font-size:13px;font-weight:400;opacity:.7;display:block;margin-top:3px}
+.topband .hbtn{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12)}
+.qc{--h:#007A60;flex:1;border-radius:22px;padding:11px 12px 12px;position:relative;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--h) 9%,var(--card)) 0%,var(--card) 55%);border:1px solid color-mix(in srgb,var(--h) 10%,transparent);box-shadow:0 1px 2px rgba(0,40,30,.04),0 10px 24px -14px color-mix(in srgb,var(--h) 45%,transparent)}
+.quad.anim>*{animation:rise .5s both}
+.quad.anim>:nth-child(2){animation-delay:.05s}.quad.anim>:nth-child(3){animation-delay:.1s}.quad.anim>:nth-child(4){animation-delay:.15s}.quad.anim>:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.qc .wm{position:absolute;inset-inline-end:-14px;bottom:-22px;width:110px;height:110px;color:var(--h);opacity:.06;pointer-events:none}
+.qc .wm svg{width:100%;height:100%;stroke-width:1.6}
+.qh{gap:10px;margin-bottom:9px;align-items:center}
+.qh .qi{width:36px;height:36px;border-radius:12px;background:var(--h)!important;color:#fff!important;box-shadow:0 6px 12px -4px color-mix(in srgb,var(--h) 70%,transparent)}
+.qh .qi svg{width:20px;height:20px}
+.qh .tt{flex:1;display:block;min-width:0}
+.qh .tt b{display:block;font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qh .tt small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qh .more{flex:none;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:500;color:var(--h)}
+.qh .more svg{width:15px;height:15px}
+.rowx{display:flex;gap:8px;flex:1;min-height:0}
+.mini{gap:8px;padding:2px;margin:-2px}
+.ms{width:80px;min-height:76px;border-radius:17px;background:light-dark(#FFFFFF,#183A31)!important;color:var(--ink);font-size:13px;font-weight:500;gap:4px;padding:8px 4px 7px;box-shadow:0 1px 2px rgba(0,40,30,.06),0 4px 10px -4px rgba(0,40,30,.12);transition:transform .12s}
+.ms:active{transform:scale(.95)}
+.ms .nm{font-weight:500;line-height:1.25}
+.ms .sub{font-size:11px;color:var(--muted);font-weight:400;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ms .mi{width:34px;height:34px;border-radius:11px}
+.ms .mi svg{width:20px;height:20px}
+.ms .av{width:38px;height:38px;font-size:16px;font-weight:600;box-shadow:0 0 0 2.5px var(--card),0 0 0 4px var(--ring,transparent)}
+.ms.cur{box-shadow:0 0 0 2px var(--h),0 6px 14px -6px var(--h)}
+.ms .pin{top:6px;inset-inline-start:6px;width:18px;height:18px;border-radius:50%}
+.ms.add{flex:none;width:80px;border:1.5px dashed color-mix(in srgb,var(--h) 45%,transparent);background:color-mix(in srgb,var(--h) 5%,transparent)!important;box-shadow:none;color:var(--h);font-weight:600}
+.ms.add .pl{width:34px;height:34px;border-radius:50%;background:var(--h);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 12px -4px color-mix(in srgb,var(--h) 70%,transparent)}
+.ms.add .pl svg{width:19px;height:19px;stroke-width:2.4}
+.ms.dose{padding-top:8px;justify-content:space-between}
+.ms.dose .tm{font-size:19px;font-weight:600;letter-spacing:-.5px;color:var(--h)!important}
+.ms.dose .tm small{font-size:11px;font-weight:500;margin-inline-start:2px}
+.ms.dose .ok{position:static;width:22px;height:22px;border-radius:50%;border:1.8px solid color-mix(in srgb,var(--h) 50%,transparent);opacity:1;color:#fff}
+.ms.dose.taken{background:linear-gradient(160deg,#2BD98E,#13B573)!important;color:#00321F}
+.ms.dose.taken .tm{color:#00321F!important}
+.ms.dose.taken .ok{background:#fff;border-color:#fff;color:#0E9C61}
+.ms.dose.late{box-shadow:0 0 0 1.8px var(--amber),0 4px 10px -4px rgba(0,40,30,.12)}
+.ms.empty2{flex:1;width:auto;background:transparent!important;box-shadow:none;color:var(--muted);font-weight:400;border:1.5px dashed var(--line)}
+nav.tabs{bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:460px;border-radius:24px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);padding:4px 2px;box-shadow:0 12px 30px -10px rgba(0,40,30,.35)}
+nav.tabs button{font-size:11px;font-weight:500;min-height:52px}
+nav.tabs button svg{width:23px;height:23px;stroke-width:1.8}
+nav.tabs button.on{font-weight:600}
+nav.tabs button.on::before{top:auto;bottom:3px;width:5px;height:5px;border-radius:50%}
+nav.tabs .homeb{margin-top:-22px}
+nav.tabs .homeb .hc{width:56px;height:56px;border:4px solid color-mix(in srgb,var(--card) 90%,transparent)}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+
+/* ===== v7: صفحة وحدة بدون نزول ===== */
+main.mhome{height:100dvh;overflow:hidden;padding:calc(8px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+main.mhome .quad{flex:1;min-height:0;height:auto;gap:8px}
+.topband{flex:1 1 0;min-height:0;height:auto;padding:10px 14px}
+.topband .icon{width:64px!important;height:61px!important;border-radius:18px!important}
+.topband .nm b{font-size:28px}
+.topband .nm span{font-size:14px}
+.qc{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:9px 11px 10px}
+.qh{margin-bottom:7px;flex:none}
+.rowx{flex:1;min-height:0}
+.mini{align-items:stretch}
+.ms{min-height:0;height:auto}
+.ms.add{min-height:0}
+@media (max-height:920px){.ms .sub{display:none}.ms{gap:3px}}
+@media (max-height:740px){.qh .tt small{display:none}.qh .qi{width:30px;height:30px}.qh .qi svg{width:17px;height:17px}.qh .tt b{font-size:16px}.qc{padding:7px 10px 8px}.qh{margin-bottom:5px}.ms .nm{-webkit-line-clamp:1}.ms .mi,.ms .av,.ms.add .pl{width:28px;height:28px;font-size:14px}.ms .mi svg,.ms.add .pl svg{width:17px;height:17px}.ms{padding:4px 3px}.ms.dose .tm{font-size:16px}.ms.dose .ok{width:16px;height:16px}.ms.dose .ok svg{width:10px;height:10px}}
+@media (max-height:660px){.ms.dose .ok{display:none}.ms .mi,.ms .av,.ms.add .pl{width:24px;height:24px}.qh .qi{width:26px;height:26px}.topband .icon{width:46px!important;height:44px!important}.topband .nm b{font-size:23px}.topband .nm span{display:none}.quad{gap:6px!important}.ms{font-size:12px}}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.choice button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);font-weight:600;font-size:16px;border:1.5px solid var(--line)}
+.choice button span.c{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff}
+.choice button span.c svg{width:28px;height:28px}
+.choice small{font-weight:400;font-size:13px;color:var(--muted);line-height:1.35;text-align:center}
+
+/* ===== v9: اسم فخم ثلاثي الأبعاد ===== */
+.wm3d,.topband .nm b,.splash h1{text-transform:uppercase;letter-spacing:2.5px;font-weight:800;background:linear-gradient(180deg,#FFFFFF 0%,#E9FFF5 45%,#B9F3D9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #0B8F6B) drop-shadow(0 1px 0 #087559) drop-shadow(0 1px 0 #055C46) drop-shadow(0 2px 0 #034535) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.topband .nm b{font-size:clamp(18px,5.6vw,25px);letter-spacing:clamp(1px,.45vw,2.2px);white-space:nowrap;padding:0 2px}
+@media (max-height:660px){.topband .nm b{font-size:clamp(17px,5vw,21px)}}
+.splash h1{font-size:32px;letter-spacing:4px}
+
+/* ===== v10: صفحة الشرح بنفس توزيع الرئيسية ===== */
+.introNote{margin:0;flex:1;display:flex;align-items:center;font-size:15px;line-height:1.6;color:light-dark(#6A4A00,#F3C462);background:color-mix(in srgb,var(--h) 9%,var(--card));border-radius:14px;padding:8px 12px}
+.introBar{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:460px;margin:0 auto;display:flex;gap:8px;z-index:20}
+.introBar .btn{min-height:56px;border-radius:18px;box-shadow:0 10px 24px -10px rgba(0,60,45,.6);background:linear-gradient(150deg,#0A7A61,#005A49)}
+.quad .ms:not(button){cursor:default}
+.mini.fill .ms{flex:1;width:auto}
+@media (max-height:740px){.introNote{font-size:13.5px;line-height:1.45;padding:6px 10px}}
+
+/* ===== v11: تنبيه تسجيل الاسم ===== */
+.npop{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;max-width:456px;margin:0 auto;z-index:45;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 18px 40px -12px rgba(0,40,30,.45);animation:drop .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes drop{from{transform:translateY(-120%);opacity:0}}
+.npop .nhd{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.npop .nhd .icon{width:40px;height:38px;border-radius:12px}
+.npop .nhd b{display:block;font-size:17px}.npop .nhd span{font-size:13.5px;color:var(--muted)}
+.npop .input{height:46px;margin-bottom:8px}
+
+/* ===== v12: رسالة الاسم بالنص مع خلفية باهتة ===== */
+.npbg{position:fixed;inset:0;z-index:44;background:rgba(6,25,20,.55);backdrop-filter:blur(5px) saturate(.7);-webkit-backdrop-filter:blur(5px) saturate(.7);animation:fade .25s both}
+.npop{top:50%!important;left:50%!important;right:auto!important;width:min(88vw,380px);transform:translate(-50%,-50%);background:var(--card)!important;backdrop-filter:none!important;border:0!important;border-radius:26px!important;padding:20px 16px 16px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)!important;animation:popc .35s cubic-bezier(.2,1.3,.4,1) both!important;text-align:center}
+@keyframes popc{from{transform:translate(-50%,-46%) scale(.92);opacity:0}}
+.npop .nhd{flex-direction:column;gap:10px!important;margin-bottom:14px!important}
+.npop .nhd .icon{width:56px!important;height:53px!important;border-radius:16px!important;box-shadow:0 8px 18px -6px rgba(0,60,45,.5)}
+.npop .nhd b{font-size:21px!important;font-weight:600}
+.npop .input{height:52px!important;text-align:center;font-size:17px;margin-bottom:10px!important}
+.npop .btn.sm{min-height:50px;font-size:17px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="sheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" accept="image/*" capture="environment" id="cam" hidden>
+<input type="file" accept="image/*" id="pick" hidden>
+
+<script>
+{
+// ================= أيقونات =================
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+ home:sv('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+ users:sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'),
+ box:sv('<path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M3 5h18v4H3z"/><path d="M12 12v6M9 15h6"/>'),
+ pill:sv('<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-40 12 12)"/><path d="m9.5 9.5 5 5"/>'),
+ cal:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15h3"/>'),
+ plus:sv('<path d="M12 5v14M5 12h14"/>'),
+ minus:sv('<path d="M5 12h14"/>'),
+ cam:sv('<path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>'),
+ img:sv('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'),
+ edit:sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>'),
+ check:sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+ x:sv('<path d="M6 6l12 12M18 6 6 18"/>'),
+ skip:sv('<path d="M5 12h12M13 7l5 5-5 5"/>'),
+ clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ alert:sv('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>'),
+ shield:sv('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
+ search:sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+ back:sv('<path d="m9 6 6 6-6 6"/>'),
+ chev:sv('<path d="m15 6-6 6 6 6"/>'),
+ pin:sv('<path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/>'),
+ gear:sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ bell:sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
+ trash:sv('<path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/>'),
+ refresh:sv('<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>'),
+ moon:sv('<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'),
+ list:sv('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>'),
+ doc:sv('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
+ user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+ mail:sv('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>'),
+ out:sv('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
+ star:sv('<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>'),
+};
+const L={b:'data:image/webp;base64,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',l:'data:image/webp;base64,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',c:'data:image/webp;base64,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',f:'data:image/webp;base64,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'};
+const ICON='data:image/webp;base64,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';
+const ICO=s=>`<span class="icon" style="width:${s}px;height:${Math.round(s*.952)}px"><img src="${ICON}" alt="Dawakhana"></span>`;
+const NOTCH=`<svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 8V2h6" stroke="#F5B800" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FORMS={'حبوب':'<rect x="5" y="9" width="14" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="M9.5 15.5l5-7"/>','كبسولة':'<rect x="4" y="9" width="16" height="6" rx="3"/><path d="M12 9v6"/>','شراب':'<path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z"/><path d="M7 13h10"/>','قطرة':'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>','بخاخ':'<path d="M9 8h6v12a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M10 8V5h4v3M14 5h4"/>','إبرة':'<path d="m18 2 4 4M15 5l4 4M17 7 8 16l-3 1 1-3 9-9M4 20l2-2"/>','كريم':'<path d="M7 4h10l-2 14H9z"/><path d="M10 18v3h4v-3"/>','أخرى':'<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M12 11v5M9.5 13.5h5"/>'};
+const FORMIC=f=>sv(FORMS[f]||FORMS['أخرى']);
+const UNITOF={'حبوب':'حبة','كبسولة':'كبسولة','شراب':'مل','قطرة':'قطرة','بخاخ':'بخة','إبرة':'وحدة','كريم':'مرة','أخرى':'جرعة'};
+const COLORS=['#005A49','#2F6BFF','#D93F44','#C97F00','#7C5CE0','#0E9AA7','#C2417B'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DSHORT=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+
+// ================= أدوات =================
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const diffD=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const hm=t=>{let [h,m]=t.split(':').map(Number);const p=h<12?'صباحًا':'مساءً';h=h%12||12;return [`${h}:${pad(m)}`,p]};
+const fmtT=t=>hm(t).join(' ');
+const fmtD=s=>{const d=new Date(s+'T12:00');return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ini=n=>(String(n||'؟').trim()[0]||'؟');
+let toastT,toastUndo=null;
+const toast=(m,undo)=>{const t=$('#toast');toastUndo=undo||null;t.innerHTML=`<span>${esc(m)}</span>${undo?'<button data-a="toastUndo">تراجع</button>':''}`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),undo?3800:2200)};
+
+// ================= البيانات =================
+const KEY='dawakhana_v1';
+const fresh=()=>({user:{name:''},members:[],meds:[],log:[],reports:[],account:null,pin:'',set:{theme:'auto',expDays:30,lowDays:5,remind:true,openPinned:false},flags:{intro:false,notice:false}});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+S.set=Object.assign(fresh().set,S.set||{});S.flags=S.flags||{};S.pin=S.pin||'';S.reports=S.reports||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('ما قدرنا نحفظ — مساحة المتصفح ممتلئة')}};
+
+function demo(){const t=today(),me=S.user.name||'أنا';
+ S.members=[{id:'m1',name:me,rel:'أنا',color:COLORS[0],allergies:['بنسلين']},{id:'m2',name:'أبوي',rel:'الوالد',color:COLORS[1],allergies:[]},{id:'m3',name:'أمي',rel:'الوالدة',color:COLORS[6],allergies:[]},{id:'m4',name:'سارة',rel:'بنت',color:COLORS[3],allergies:[]}];
+ let n=0;const md=o=>Object.assign({id:uid(),strength:'',form:'حبوب',perDose:1,unit:'حبة',usage:'',times:[],days:'all',asNeeded:false,qty:null,expiry:'',ingredient:'',notes:'',photo:'',source:'manual',created:t,order:n++,active:true,demo:true},o);
+ S.meds=[
+  md({mid:'m2',name:'دواء الضغط (تجريبي)',strength:'5 ملغ',usage:'حبة الصبح',times:['08:00'],qty:24,expiry:addD(t,200),ingredient:'أملوديبين'}),
+  md({mid:'m2',name:'دواء السكر (تجريبي)',strength:'500 ملغ',usage:'مع الأكل',times:['08:00','20:00'],qty:6,expiry:addD(t,90),ingredient:'ميتفورمين'}),
+  md({mid:'m3',name:'فيتامين د (تجريبي)',strength:'1000 وحدة',form:'كبسولة',unit:'كبسولة',times:['09:00'],qty:40,expiry:addD(t,18)}),
+  md({mid:'m4',name:'قطرة عين (تجريبي)',form:'قطرة',unit:'قطرة',usage:'نقطة بكل عين',times:['08:00','14:00','20:00'],expiry:addD(t,-6)}),
+  md({mid:'m1',name:'فيتامين ب (تجريبي)',form:'حبوب',times:['10:00','21:00'],qty:30,expiry:addD(t,250)}),
+  md({mid:'m1',name:'مسكن صداع (تجريبي)',strength:'500 ملغ',usage:'عند الحاجة حسب العبوة',asNeeded:true,qty:10,expiry:addD(t,400),ingredient:'باراسيتامول'}),
+ ];
+ S.log=[];S.pin='m1';
+ [-2,-1].forEach(o=>{const d=addD(t,o);dosesFor(d).forEach((x,i)=>S.log.push({k:x.k,medId:x.med.id,mid:x.med.mid,date:d,time:x.time,st:i%5===3?'skipped':'taken',at:Date.now()+o*864e5,demo:true}))});
+ dosesFor(t).filter(x=>tMin(x.time)<nowMin()-90).slice(0,2).forEach(x=>S.log.push({k:x.k,medId:x.med.id,mid:x.med.mid,date:t,time:x.time,st:'taken',at:Date.now(),demo:true}));
+}
+
+// ================= المنطق =================
+const mem=id=>S.members.find(m=>m.id===id);
+const medById=id=>S.meds.find(m=>m.id===id);
+const pinned=()=>mem(S.pin)||S.members[0];
+const onDay=(m,d)=>m.days==='all'||m.days.includes(new Date(d+'T12:00').getDay());
+function dosesFor(d,mid){const out=[];S.meds.forEach(m=>{if(!m.active||m.asNeeded||!mem(m.mid))return;if(mid&&m.mid!==mid)return;if(!m.demo&&m.created&&d<m.created)return;if(!onDay(m,d))return;m.times.forEach(time=>out.push({med:m,time,date:d,k:`${m.id}|${d}|${time}`}))});return out.sort((a,b)=>a.time.localeCompare(b.time))}
+const logOf=k=>S.log.find(l=>l.k===k);
+function status(x){const l=logOf(x.k);if(l)return l.st;const dm=tMin(x.time)-nowMin();return dm< -60?'late':'pending'}
+function expState(m){if(!m.expiry)return'none';const d=diffD(m.expiry,today());return d<0?'expired':d<=S.set.expDays?'soon':'ok'}
+function perDay(m){if(m.asNeeded||!m.times.length)return 0;return m.perDose*m.times.length*(m.days==='all'?1:m.days.length/7)}
+function daysLeft(m){const u=perDay(m);return m.qty==null||!u?null:Math.floor(m.qty/u)}
+function stockState(m){if(m.qty==null)return'none';if(m.qty<=0)return'out';const dl=daysLeft(m);return dl!=null?(dl<=S.set.lowDays?'low':'ok'):(m.qty<=m.perDose*3?'low':'ok')}
+function warnings(m){const w=[],ing=(m.ingredient||'').trim(),who=mem(m.mid);if(!ing||!who)return w;
+ const al=(who.allergies||[]).find(a=>a&&(ing.includes(a)||a.includes(ing)));if(al)w.push(`مسجّل عند ${who.name} حساسية من «${al}» حسب إدخالكم، والمادة الفعالة المكتوبة «${ing}».`);
+ const dup=S.meds.filter(o=>o.id!==m.id&&o.active&&o.mid===m.mid&&(o.ingredient||'').trim()===ing);if(dup.length)w.push(`نفس المادة الفعالة «${ing}» مكتوبة أيضًا في: ${dup.map(o=>o.name).join('، ')}.`);return w}
+function setLog(x,st){const m=x.med,old=logOf(x.k);
+ if(old){S.log=S.log.filter(l=>l!==old);if(old.st==='taken'&&m.qty!=null)m.qty+=m.perDose}
+ if(st){S.log.push({k:x.k,medId:m.id,mid:m.mid,date:x.date,time:x.time,st,at:Date.now()});if(st==='taken'&&m.qty!=null)m.qty=Math.max(0,+(m.qty-m.perDose).toFixed(2))}
+ save();render()}
+function findDose(k){const [id,d,t]=k.split('|');const m=medById(id);return m&&{med:m,date:d,time:t,k}}
+const expAlerts=()=>S.meds.filter(m=>mem(m.mid)&&['expired','soon'].includes(expState(m)));
+const statusTag=m=>{const es=expState(m),ss=stockState(m);if(es==='expired')return`<span class="tag t-exp">منتهي</span>`;if(es==='soon')return`<span class="tag t-exp">قرب ينتهي</span>`;if(ss==='out')return`<span class="tag t-out">نفد</span>`;if(ss==='low')return`<span class="tag t-low">قرب يخلص</span>`;if(!m.active)return`<span class="tag t-out">موقوف</span>`;return''};
+const dotColor=m=>{const es=expState(m),ss=stockState(m);return es==='expired'||es==='soon'?'var(--red)':ss==='low'||ss==='out'?'var(--amber)':'transparent'};
+
+// ================= الحالة =================
+let view='splash',tab='home',hist=[],cur={},D=null,sheet=null,armed='',q='',rf='',photoFor='med';
+let sampler=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{sampler=s;if(tab==='add')render()}).catch(()=>{})}catch(e){}
+function applyTheme(){const t=S.set.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
+function go(t,c={}){hist.push([tab,cur]);tab=t;cur=c;if(t==='add')newDraft(c.mid);window.scrollTo(0,0);render()}
+function back(){const p=hist.pop();if(p){[tab,cur]=p}else{tab='home';cur={}}if(tab==='add'&&!D)tab='home';window.scrollTo(0,0);render()}
+function newDraft(mid){D={editId:null,mid:mid||(pinned()||{}).id||'',name:'',strength:'',form:'حبوب',perDose:1,unit:'حبة',usage:'',times:['08:00'],days:'all',asNeeded:false,qty:'',expiry:'',ingredient:'',notes:'',photo:'',source:'manual',from:{},reading:false,res:null,ok:false}}
+
+// ================= الرسم =================
+function render(){applyTheme();const a=$('#app');
+ a.innerHTML=view==='splash'?splashV():view==='intro'?introV():view==='notice'?noticeV():view==='setup'?setupV():shell();renderSheet()}
+function splashV(){return `<div class="splash" data-a="skipSplash"><div class="logo"><img src="${L.b}" alt=""><img class="lid" src="${L.l}" alt=""><img class="cal" src="${L.c}" alt=""><img src="${L.f}" alt="Dawakhana"></div><h1 class="en">Dawakhana</h1><div class="by"><span class="fakkah">${NOTCH}FAKKAH</span></div></div>`}
+function introV(){
+ const sq=(ic,l)=>`<div class="ms"><span class="mi" style="background:color-mix(in srgb,var(--h) 14%,var(--card));color:var(--h)">${ic}</span><span class="nm">${l}</span></div>`;
+ const B=(h,ic,t,sub,items)=>`<section class="qc" style="--h:${h}"><span class="wm">${ic}</span><div class="qh"><span class="qi">${ic}</span><span class="tt"><b>${t}</b><small>${sub}</small></span></div><div class="rowx"><div class="mini fill">${items.join('')}</div></div></section>`;
+ return `<main class="mhome"><div class="quad anim">
+ <div class="topband">${ICO(64)}<div class="nm"><b>Dawakhana</b><span>شنو اهوا؟ صندوق دواء العائلة في جوالك</span></div></div>
+ ${B('#00876A',I.cam,'صوّر','الدواء أو الوصفة أو العلبة',[sq(I.box,'العلبة'),sq(I.doc,'الوصفة'),sq(I.pill,'الدواء')])}
+ ${B('#2F6BFF',I.check,'راجع وأكّد','صحّح أي شي قبل لا ينحفظ',[sq(I.edit,'الاسم'),sq(I.star,'التركيز'),sq(I.check,'الجرعة')])}
+ ${B('#7C5CE0',I.clock,'تابع','الجرعات والمخزون والصلاحية لكل فرد',[sq(I.clock,'الجرعات'),sq(I.box,'المخزون'),sq(I.cal,'الصلاحية')])}
+ <section class="qc" style="--h:#C97F00"><span class="wm">${I.shield}</span><div class="qh"><span class="qi">${I.shield}</span><span class="tt"><b>تنويه</b></span></div><p class="introNote">التطبيق ما يشخّص ولا يغيّر جرعات. إذا الصورة مو واضحة ما يخمّن ويطلب منك تعيد التصوير أو تكتب بيدك — القرار للطبيب أو الصيدلي.</p></section>
+ </div></main><div class="introBar"><button class="hbtn" data-a="toNotice" aria-label="رجوع" style="background:var(--card);color:var(--ink);width:56px;height:56px;border-radius:18px;box-shadow:var(--shadow)">${I.back}</button><button class="btn" data-a="introNext">التالي</button></div>`}
+function noticeV(){return `<div class="page"><div class="ptop"></div><div class="notice"><div style="display:flex;justify-content:center;margin-bottom:8px">${ICO(64)}</div><h2 class="h1">تنويه ودي قبل البداية</h2><p>هذي نسخة تجريبية من «<span class="en">Dawakhana</span>».<br>الفكرة والتطوير: عبدالرحمن الفهد — جميع الحقوق محفوظة.<br>نرجو عدم نسخ الفكرة أو نشرها.</p><button class="btn" data-a="noticeOk">تمام، خلنا نبدأ</button></div></div>`}
+let setupSel=['أنا'];
+function setupV(){const o=['أنا','الوالد','الوالدة','زوجي/زوجتي','ولد','بنت'];
+ return `<div class="page"><div class="ptop"><button class="hbtn" style="background:var(--card);color:var(--ink)" data-a="toIntro" aria-label="رجوع">${I.back}</button></div>
+ <h1 class="h1">بياناتك</h1><p class="lead">تنحفظ على هذا الجهاز فقط.</p>
+ <div class="g"><p class="label">اسمك</p><input class="input" id="uname" value="${esc(S.user.name)}" placeholder="اكتب اسمك"></div>
+ <div class="g"><p class="label">الأشخاص اللي تتابع أدويتهم</p><div class="chips">${o.map(x=>`<button class="chip ${setupSel.includes(x)?'on':''}" data-a="setupSel" data-v="${x}">${x}</button>`).join('')}</div></div>
+ <div class="spacer"></div><button class="btn" data-a="startEmpty">ابدأ</button><button class="tbtn" data-a="startDemo">جرّب ببيانات تجريبية</button></div>`}
+
+const TABS=[['people','الأشخاص',I.users],['pharm','صيدليتي',I.box],['meds','أدويتي',I.pill],['home','الرئيسية',I.home],['exp','الصلاحية',I.cal],['reports','التقارير',I.doc],['account','حسابي',I.user]];
+function notifs(){const out=[],t=today(),nm=nowMin();
+ if(S.set.remind)dosesFor(t).forEach(x=>{if(logOf(x.k))return;const dm=tMin(x.time)-nm;if(dm<=30){out.push({k:'dose',x,late:dm<-60,txt:`${dm<-60?'فاتت جرعة':'حان موعد'} ${x.med.name}`,sub:`${mem(x.med.mid).name} · ${fmtT(x.time)}`})}});
+ S.meds.filter(m=>mem(m.mid)).forEach(m=>{const es=expState(m),ss=stockState(m),w=mem(m.mid).name;
+  if(es==='expired')out.push({k:'med',m,c:'red',txt:`انتهت صلاحية ${m.name}`,sub:`${w} · ${fmtD(m.expiry)}`});
+  else if(es==='soon')out.push({k:'med',m,c:'red',txt:`${m.name} قربت صلاحيته تنتهي`,sub:`${w} · باقي ${diffD(m.expiry,t)} يوم`});
+  if(m.active&&ss==='out')out.push({k:'med',m,c:'amber',txt:`${m.name} خلص`,sub:w});else if(m.active&&ss==='low')out.push({k:'med',m,c:'amber',txt:`${m.name} قرب يخلص`,sub:`${w}${daysLeft(m)!=null?` · يكفي ${daysLeft(m)} يوم`:''}`});});
+ return out}
+function shell(){const n=expAlerts().length,nn=notifs().length;let title,body,left='';
+ if(tab==='home'){title=`${ICO(34)}<span class="en">Dawakhana</span>`;body=homeV()}
+ else if(tab==='people'){title='الأشخاص';body=peopleV()}
+ else if(tab==='person'){const p=mem(cur.id);if(!p){tab='people';return shell()}title=esc(p.name);left=`<button class="hbtn ${S.pin===p.id?'on':''}" data-a="pin" data-v="${p.id}" aria-label="تثبيت">${I.pin}</button>`;body=personV(p)}
+ else if(tab==='pharm'){title='صيدليتي';body=pharmV()}
+ else if(tab==='meds'){title=pinned()&&pinned().rel!=='أنا'?`أدوية ${esc(pinned().name)}`:'أدويتي';body=medsV()}
+ else if(tab==='exp'){title='الصلاحية';body=expV()}
+ else if(tab==='add'){title=D&&D.editId?'تعديل دواء':'إضافة دواء';body=addV()}
+ else if(tab==='reports'){title='التقارير والتحاليل';body=reportsV()}
+ else if(tab==='account'){title='حسابي';body=accountV()}
+ const isRoot=TABS.some(t=>t[0]===tab);
+ return `${tab==='home'?'':`<header class="head">`}${tab==='home'?'':`${isRoot?'':`<button class="hbtn" data-a="back" aria-label="رجوع">${I.back}</button>`}<div class="t">${title}</div>${left}<button class="hbtn" data-a="notifs" aria-label="التنبيهات">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></header>`}
+ <main class="${tab==='home'?'mhome':''}">${body}</main>
+ <nav class="tabs">${TABS.map(t=>t[0]==='home'?`<button class="homeb ${tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="hc">${t[2]}</span><span>${t[1]}</span></button>`:`<button class="${tab===t[0]||(t[0]==='people'&&tab==='person')?'on':''}" data-a="tab" data-v="${t[0]}">${t[2]}<span>${t[1]}</span>${t[0]==='exp'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`}
+
+// ---------- مربعات ----------
+const personSq=m=>`<button class="sq" data-a="person" data-v="${m.id}">${S.pin===m.id?`<span class="pin">${I.pin}</span>`:''}<span class="av" style="background:${m.color}">${esc(ini(m.name))}</span><span class="nm">${esc(m.name)}</span></button>`;
+const medSq=m=>`<button class="sq" data-a="med" data-v="${m.id}"><span class="dot" style="background:${dotColor(m)}"></span><span class="ic" style="background:${mem(m.mid).color}22;color:${mem(m.mid).color}">${m.photo?`<img src="${m.photo}" alt="">`:FORMIC(m.form)}</span><span class="nm">${esc(m.name.replace(' (تجريبي)',''))}</span></button>`;
+const doseSq=x=>{const s=status(x),[t,p]=hm(x.time);return `<button class="sq dose ${s}" data-a="toggle" data-v="${x.k}"><span class="ok">${s==='taken'?I.check:s==='skipped'?I.skip:''}</span><span class="tm">${t}</span><span class="ap">${p}</span><span class="nm">${esc(x.med.name.replace(' (تجريبي)',''))}</span></button>`};
+const addSq=(a,l,v='')=>`<button class="sq add" data-a="${a}" data-v="${v}"><span class="plus">${I.plus}</span>${l}</button>`;
+
+// ---------- الرئيسية ----------
+let homeAnim=false,showName=false;
+const HUE={pharm:'#00876A',people:'#2F6BFF',meds:'#7C5CE0',doses:'#D68A00'};
+const tint=(h,p=14)=>`color-mix(in srgb,${h} ${p}%,var(--card))`;
+const short=n=>esc(String(n).replace(' (تجريبي)',''));
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const msPerson=m=>{const n=S.meds.filter(x=>x.mid===m.id&&x.active).length;return `<button class="ms ${S.pin===m.id?'cur':''}" data-a="pin" data-v="${m.id}">${S.pin===m.id?`<span class="pin">${I.pin}</span>`:''}<span class="av" style="background:${m.color};--ring:${m.color}55">${esc(ini(m.name))}</span><span class="nm">${esc(m.name)}</span><span class="sub">${n?`${n} ${n>2&&n<11?'أدوية':'دواء'}`:'بدون أدوية'}</span></button>`};
+const msMed=(m,showWho)=>{const w=mem(m.mid);return `<button class="ms" data-a="med" data-v="${m.id}"><span class="dot" style="background:${dotColor(m)}"></span><span class="mi" style="background:${tint(w.color,14)};color:${w.color}">${m.photo?`<img src="${m.photo}" alt="">`:FORMIC(m.form)}</span><span class="nm">${short(m.name)}</span><span class="sub">${showWho?esc(w.name):m.strength?esc(m.strength):m.asNeeded?'عند الحاجة':esc(m.times.length+' مرات يوميًا').replace('1 مرات','مرة').replace('2 مرات','مرتين')}</span></button>`};
+const msDose=x=>{const s=status(x),[t,p]=hm(x.time);return `<button class="ms dose ${s}" data-a="toggle" data-v="${x.k}"><span class="tm">${t}<small>${p==='صباحًا'?'ص':'م'}</small></span><span class="nm">${short(x.med.name)}</span><span class="ok">${s==='taken'?I.check:''}</span></button>`};
+const msAdd=(a,v,l,ic=I.plus)=>`<button class="ms add" data-a="${a}" data-v="${v||''}"><span class="pl">${ic}</span>${l}</button>`;
+function band(k,title,sub,ic,tab,items,add){return `<section class="qc" style="--h:${HUE[k]}"><span class="wm">${ic}</span><button class="qh" data-a="tab" data-v="${tab}"><span class="qi">${ic}</span><span class="tt"><b>${title}</b><small>${sub}</small></span><span class="more">الكل${I.chev}</span></button><div class="rowx"><div class="mini">${items.length?items.join(''):`<div class="ms empty2">${{pharm:'ما في أدوية للحين — صوّرها',people:'اضغط + وأضف شخص',meds:'ما في أدوية مضافة',doses:'ما في جرعات اليوم'}[k]}</div>`}</div>${add}</div></section>`}
+function namePromptV(){if(!showName)return'';return `<div class="npbg"></div><div class="npop" role="dialog" aria-modal="true"><div class="nhd">${ICO(56)}<b>سجّل اسمك</b></div><input class="input" id="npName" placeholder="اكتب اسمك" autocomplete="given-name"><div class="row"><button class="btn sm" data-a="npSave">سجّل</button><button class="btn soft sm" data-a="npCancel">إلغاء</button></div></div>`}
+function homeV(){const p=pinned(),nn=notifs().length,d=new Date();
+ const top=`<div class="topband">${ICO(52)}<div class="nm"><b>Dawakhana</b><span>${DAYS[d.getDay()]}، ${d.getDate()} ${MONTHS[d.getMonth()]}</span></div><button class="hbtn" data-a="notifs" aria-label="التنبيهات">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div>`;
+ const all0=[...S.meds].filter(m=>mem(m.mid));
+ if(!p){const an=homeAnim?'':' anim';homeAnim=true;const e=t=>[`<div class="ms empty2">${t}</div>`];
+  return `<div class="quad${an}">${top}
+ ${band('pharm','صيدليتي','صوّر أول دواء بالبيت',I.box,'pharm',e('ما في أدوية للحين'),msAdd('addCam','','صوّر',I.cam))}
+ ${band('people','الأشخاص','ابدأ بإضافة نفسك أو أحد من العائلة',I.users,'people',e('اضغط + وأضف أول شخص'),msAdd('newMember','','شخص'))}
+ ${band('meds','أدويتي','تطلع هني أدوية الشخص المختار',I.pill,'meds',e('أضف شخص أول'),msAdd('newMember','','شخص'))}
+ ${band('doses','جرعاتي','تطلع هني جرعات اليوم',I.clock,'meds',e('أضف شخص أول'),msAdd('newMember','','شخص'))}
+ </div>${namePromptV()}`}
+ const all=[...S.meds].filter(m=>mem(m.mid)).sort((a,b)=>(b.created+pad(b.order||0,3)).localeCompare(a.created+pad(a.order||0,3)));
+ const mine=S.meds.filter(m=>m.mid===p.id);const ds=dosesFor(today(),p.id),done=ds.filter(x=>(logOf(x.k)||{}).st==='taken').length;
+ const me=p.rel==='أنا',ea=expAlerts().length,nx=ds.find(x=>!logOf(x.k));
+ const an=homeAnim?'':' anim';homeAnim=true;
+ return `<div class="quad${an}">${top}
+ ${band('pharm','صيدليتي',`${all.length} أدوية بالبيت${ea?` · ${ea} تحتاج انتباه`:''}`,I.box,'pharm',all.slice(0,3).map(m=>msMed(m,true)),msAdd('addCam','','صوّر',I.cam))}
+ ${band('people','الأشخاص',`${S.members.length} أفراد · اضغط على الاسم لعرض أدويته`,I.users,'people',S.members.map(msPerson),msAdd('newMember','','شخص'))}
+ ${band('meds',me?'أدويتي':'أدوية '+esc(p.name),mine.length?`${mine.length} ${mine.length>2&&mine.length<11?'أدوية':'دواء'}`:'ما في أدوية مضافة',I.pill,'meds',mine.map(m=>msMed(m,false)),msAdd('addCam',p.id,'صوّر',I.cam))}
+ ${band('doses',me?'جرعاتي':'جرعات '+esc(p.name),ds.length?(nx?`أخذت ${done} من ${ds.length} · الجاية ${fmtT(nx.time)}`:`خلصت جرعات اليوم ✓`):'ما في جرعات اليوم',I.clock,'meds',ds.length?ds.map(msDose):[`<div class="ms empty2">ما في جرعات اليوم</div>`],msAdd('addDose',p.id,'جرعة'))}
+ </div>${namePromptV()}`}
+
+// ---------- الأشخاص ----------
+function peopleV(){return `<div class="pgrid">${S.members.map(personSq).join('')}${addSq('newMember','إضافة شخص')}</div><p class="hint">اضغط 📌 داخل صفحة أي شخص عشان تثبّتها على الرئيسية.</p>`.replace('📌 ','')}
+function personV(p){const ds=dosesFor(today(),p.id),meds=S.meds.filter(m=>m.mid===p.id);
+ return `<div class="phead"><span class="av2" style="background:${p.color}">${esc(ini(p.name))}</span><div class="info"><b>${esc(p.name)}</b><span>${esc(p.rel||'')}${(p.allergies||[]).length?` · حساسية: ${esc(p.allergies.join('، '))}`:''}</span></div><button class="hbtn" style="background:var(--soft);color:var(--acc)" data-a="editMember" data-v="${p.id}" aria-label="تعديل">${I.edit}</button></div>
+ <button class="btn ${S.pin===p.id?'soft':''} sm" data-a="pin" data-v="${p.id}" style="margin-bottom:4px">${I.pin} ${S.pin===p.id?'مثبّتة على الرئيسية':'ثبّت هذي الصفحة على الرئيسية'}</button>
+ <div class="sec"><b>جرعات اليوم</b><span>${ds.filter(x=>logOf(x.k)).length}/${ds.length}</span></div>${ds.length?ds.map(doseRow).join(''):`<div class="empty">ما في جرعات اليوم</div>`}
+ <div class="sec"><b>الأدوية</b><span>${meds.length}</span></div>${meds.map(medRow).join('')}<button class="btn soft sm" data-a="add" data-v="${p.id}">${I.plus} إضافة دواء لـ ${esc(p.name)}</button>`}
+
+// ---------- صفوف ----------
+function doseRow(x){const s=status(x),[t,p]=hm(x.time);return `<div class="item ${s}"><div class="tm1">${t}<small>${p}</small></div><button class="info" data-a="med" data-v="${x.med.id}"><div class="nm1">${esc(x.med.name)}</div><div class="mt1">${x.med.perDose} ${esc(x.med.unit)}${x.med.usage?' · '+esc(x.med.usage):''}${s==='late'?' · متأخرة':''}</div></button><button class="chk ${s}" data-a="toggle" data-v="${x.k}" aria-label="أخذت">${s==='skipped'?I.skip:I.check}</button></div>`}
+function medRow(m){const w=mem(m.mid),dl=daysLeft(m);return `<button class="item ${m.active?'':'off'}" data-a="med" data-v="${m.id}"><span class="tile" style="background:${w.color}22;color:${w.color}">${m.photo?`<img src="${m.photo}" alt="">`:FORMIC(m.form)}</span><span class="info"><div class="nm1">${esc(m.name)}</div><div class="mt1">${esc(w.name)}${m.qty!=null?` · ${+m.qty} ${esc(m.unit)}${dl!=null?` · يكفي ${dl} يوم`:''}`:''}</div></span>${statusTag(m)}</button>`}
+
+// ---------- صيدليتي ----------
+function pharmV(){const L=[...S.meds].filter(m=>mem(m.mid)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ return `<button class="btn" data-a="add" style="margin-bottom:8px">${I.plus} إضافة دواء</button>${L.length?L.map(medRow).join(''):`<div class="empty"><b>صيدليتك فاضية</b>صوّر أول دواء وابدأ</div>`}`}
+
+// ---------- أدويتي ----------
+function medsV(){const p=pinned();if(!p)return `<div class="empty"><b>أضف شخص أول</b></div>`;const ds=dosesFor(today(),p.id),prn=S.meds.filter(m=>m.mid===p.id&&m.active&&m.asNeeded);
+ return `<div class="chips" style="margin-bottom:6px">${S.members.map(m=>`<button class="chip ${m.id===p.id?'on':''}" data-a="pin" data-v="${m.id}"><i style="background:${m.id===p.id?'#fff':m.color}"></i>${esc(m.name)}</button>`).join('')}</div>
+ <div class="sec"><b>جرعات اليوم</b><span>${ds.filter(x=>logOf(x.k)).length}/${ds.length}</span></div>${ds.length?ds.map(doseRow).join(''):`<div class="empty">ما في جرعات مجدولة اليوم</div>`}
+ ${prn.length?`<div class="sec"><b>عند الحاجة</b></div>`+prn.map(m=>`<div class="item"><span class="tile" style="background:var(--soft);color:var(--acc)">${FORMIC(m.form)}</span><button class="info" data-a="med" data-v="${m.id}"><div class="nm1">${esc(m.name)}</div><div class="mt1">${esc(m.usage||'عند الحاجة')}</div></button><button class="btn soft sm" style="width:auto" data-a="prn" data-v="${m.id}">أخذت</button></div>`).join(''):''}
+ <button class="btn soft sm" data-a="add" data-v="${p.id}" style="margin-top:6px">${I.plus} إضافة دواء</button>`}
+
+// ---------- الصلاحية ----------
+function expRow(m){const es=expState(m),w=mem(m.mid);const d=m.expiry?diffD(m.expiry,today()):null;
+ const box=es==='none'?`<div class="expd t-out"><b>—</b><span>غير مسجلة</span></div>`:`<div class="expd ${es==='expired'||es==='soon'?'t-exp':'t-ok'}"><b>${fmtD(m.expiry)}</b><span>${d<0?`انتهى من ${-d} يوم`:d===0?'ينتهي اليوم':`باقي ${d} يوم`}</span></div>`;
+ return `<button class="item" data-a="med" data-v="${m.id}"><span class="tile" style="background:${w.color}22;color:${w.color}">${m.photo?`<img src="${m.photo}" alt="">`:FORMIC(m.form)}</span><span class="info"><div class="nm1">${esc(m.name)}</div><div class="mt1">${esc(w.name)}</div></span>${box}</button>`}
+function expV(){const all=S.meds.filter(m=>mem(m.mid));const A=expAlerts().sort((a,b)=>a.expiry.localeCompare(b.expiry));
+ const R=q?all.filter(m=>(m.name+m.ingredient+m.strength).includes(q)):[];
+ return `<label class="search">${I.search}<input id="q" placeholder="ابحث عن دواء وشوف صلاحيته" value="${esc(q)}"></label>
+ ${q?`<div class="sec"><b>نتائج البحث</b><span>${R.length}</span></div>${R.length?R.map(expRow).join(''):`<div class="empty">ما في دواء بهالاسم</div>`}`:
+ `<div class="sec"><b>منتهية أو قربت تنتهي</b><span>${A.length}</span></div>${A.length?A.map(expRow).join(''):`<div class="empty"><b>كل الأدوية صالحة</b>ما في شي ينتهي خلال ${S.set.expDays} يوم</div>`}
+ <div class="sec"><b>كل الأدوية</b><span>الأقرب أول</span></div>${all.filter(m=>!A.includes(m)).sort((a,b)=>(a.expiry||'9').localeCompare(b.expiry||'9')).map(expRow).join('')}`}`}
+
+// ---------- الإضافة ----------
+function addV(){if(!D)newDraft();if(!S.members.length)return `<div class="empty"><b>أضف شخص أول</b><button class="btn" data-a="newMember" style="margin-top:8px">${I.plus} إضافة شخص</button></div>`;
+ const f=k=>D.from[k]?`<span class="tagimg">من الصورة — تأكد</span>`:'';const c=k=>D.from[k]?'input img':'input';
+ return `<div class="g"><p class="label">لمين الدواء؟</p><div class="chips">${S.members.map(m=>`<button class="chip ${D.mid===m.id?'on':''}" data-a="dMid" data-v="${m.id}"><i style="background:${D.mid===m.id?'#fff':m.color}"></i>${esc(m.name)}</button>`).join('')}</div></div>
+ ${D.editId?'':`<button class="shot" data-a="shoot">${D.photo?`<img src="${D.photo}" alt="">`:`${I.cam}<span>صوّر العبوة أو الوصفة</span>`}${D.reading?'<span class="reading">جاري قراءة الصورة…</span>':''}</button>
+ <button class="tbtn" data-a="pick" style="padding:4px 10px 8px">أو ارفع صورة من الألبوم</button>
+ ${D.res?`<div class="res ${D.res.ok?'ok':'bad'}">${D.res.msg}</div>`:''}`}
+ <div class="g"><p class="label">اسم الدواء ${f('name')}</p><input class="${c('name')}" data-f="name" value="${esc(D.name)}" placeholder="كما هو مكتوب على العبوة"></div>
+ <div class="row"><div class="g"><p class="label">التركيز ${f('strength')}</p><input class="${c('strength')}" data-f="strength" value="${esc(D.strength)}" placeholder="500 ملغ"></div><div class="g"><p class="label">الجرعة</p><div class="row" style="gap:4px"><input class="input" style="flex:.8" data-f="perDose" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(D.perDose)}"><select class="input" data-f="unit">${[...new Set(Object.values(UNITOF))].map(u=>`<option ${D.unit===u?'selected':''}>${u}</option>`).join('')}</select></div></div></div>
+ <div class="g"><p class="label">المواعيد</p><div class="seg" style="margin-bottom:6px"><button class="${!D.asNeeded?'on':''}" data-a="dAsn" data-v="0">مواعيد ثابتة</button><button class="${D.asNeeded?'on':''}" data-a="dAsn" data-v="1">عند الحاجة</button></div>
+ ${D.asNeeded?'':`<div class="times">${D.times.map((t,i)=>`<span class="time"><input type="time" data-t="${i}" value="${t}"><button data-a="rmTime" data-v="${i}" aria-label="حذف">${I.x}</button></span>`).join('')}<button class="addtime" data-a="addTime">+ موعد</button></div>`}</div>
+ <div class="row"><div class="g"><p class="label">الكمية</p><input class="input" data-f="qty" type="number" inputmode="decimal" min="0" value="${esc(D.qty)}" placeholder="اختياري"></div><div class="g"><p class="label">الصلاحية ${f('expiry')}</p><input class="${c('expiry')}" data-f="expiry" type="date" value="${esc(D.expiry)}"></div></div>
+ <details class="more" ${D.asNeeded||D.days!=='all'||D.from.usage||D.from.ingredient?'open':''}><summary>تفاصيل إضافية (اختياري)</summary>
+  <div class="row"><div class="g"><p class="label">الشكل ${f('form')}</p><select class="${c('form')}" data-f="form">${Object.keys(FORMS).map(o=>`<option ${D.form===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="g"><p class="label">الأيام</p><select class="input" data-f="daysMode"><option value="all" ${D.days==='all'?'selected':''}>يوميًا</option><option value="some" ${D.days!=='all'?'selected':''}>أيام محددة</option></select></div></div>
+  ${D.days!=='all'?`<div class="wd" style="margin:-4px 0 9px">${DSHORT.map((d,i)=>`<button class="${D.days.includes(i)?'on':''}" data-a="wd" data-v="${i}">${d}</button>`).join('')}</div>`:''}
+  <div class="g"><p class="label">طريقة الاستخدام ${f('usage')}</p><input class="${c('usage')}" data-f="usage" value="${esc(D.usage)}" placeholder="كما كتبها الطبيب أو الصيدلي"></div>
+  <div class="g"><p class="label">المادة الفعالة ${f('ingredient')}</p><input class="${c('ingredient')}" data-f="ingredient" value="${esc(D.ingredient)}" placeholder="لتنبيه التكرار والحساسية"></div>
+  <div class="g"><p class="label">ملاحظات</p><input class="input" data-f="notes" value="${esc(D.notes)}"></div></details>
+ <button class="confirm ${D.ok?'on':''}" data-a="dOk"><span class="box">${D.ok?I.check:''}</span><span>راجعت البيانات وهي مطابقة للعبوة أو الوصفة.</span></button>
+ <button class="btn" data-a="saveMed" ${D.ok?'':'disabled'}>${I.check} ${D.editId?'حفظ التعديل':'حفظ الدواء'}</button>`}
+
+// ================= النوافذ =================
+function renderSheet(){const el=$('#sheet');if(!sheet){el.innerHTML='';return}
+ const c=sheet.t==='med'?medSheet(medById(sheet.id)):sheet.t==='member'?memberSheet():sheet.t==='log'?logSheet():sheet.t==='rep'?repSheet():sheet.t==='login'?loginSheet():sheet.t==='addChoice'?addChoiceSheet():notifSheet();
+ if(!c){sheet=null;el.innerHTML='';return}
+ el.innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" role="dialog"><div class="grab"></div>${c}</div></div>`}
+function medSheet(m){if(!m)return'';const w=mem(m.mid),es=expState(m),dl=daysLeft(m),W=warnings(m);
+ return `<h3><span class="tile" style="background:${w.color}22;color:${w.color}">${m.photo?`<img src="${m.photo}" alt="">`:FORMIC(m.form)}</span><span>${esc(m.name)}<small style="display:block;font-size:15px;color:var(--muted);font-weight:500">${esc(w.name)}${m.strength?' · '+esc(m.strength):''}</small></span></h3>
+ ${W.map(x=>`<div class="safe">${I.alert}<span>${esc(x)} راجعوا الطبيب أو الصيدلي.</span></div>`).join('')}
+ ${es==='expired'?`<div class="safe" style="background:var(--red-soft);color:var(--red)">${I.alert}<span>انتهت صلاحيته — لا يُستخدم، واسألوا الصيدلية عن التخلص الآمن.</span></div>`:''}
+ <div class="card"><div class="kv"><span>الجرعة</span><b>${m.perDose} ${esc(m.unit)}${m.usage?' · '+esc(m.usage):''}</b></div>
+ <div class="kv"><span>المواعيد</span><b>${m.asNeeded?'عند الحاجة':`${m.times.map(fmtT).join(' · ')}${m.days==='all'?'':' — '+m.days.map(d=>DSHORT[d]).join('، ')}`}</b></div>
+ <div class="kv"><span>الصلاحية</span><b>${m.expiry?fmtD(m.expiry):'غير مسجلة'}</b></div>
+ ${m.ingredient?`<div class="kv"><span>المادة الفعالة</span><b>${esc(m.ingredient)}</b></div>`:''}
+ <div class="kv"><span>المصدر</span><b>${m.demo?'بيانات تجريبية':m.source==='photo'?`صورة العبوة، راجعها المستخدم · ${fmtD(m.created)}`:`إدخال يدوي · ${fmtD(m.created)}`}</b></div></div>
+ <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px"><span><b>الكمية</b><small style="display:block;color:var(--muted);font-size:14px">${m.qty==null?'غير مسجلة':dl!=null?`يكفي ${dl} يوم تقريبًا`:esc(m.unit)}</small></span><div class="stepper"><button data-a="qty" data-v="-1" aria-label="أنقص">${I.minus}</button><b>${m.qty==null?'—':+m.qty}</b><button data-a="qty" data-v="1" aria-label="زِد">${I.plus}</button></div></div>
+ <div class="row"><button class="btn soft sm" data-a="editMed" data-v="${m.id}">${I.edit} تعديل</button><button class="btn soft sm" data-a="activeMed" data-v="${m.id}">${m.active?'إيقاف':'تفعيل'}</button><button class="btn red sm" data-a="delMed" data-v="${m.id}">${armed==='m'+m.id?'متأكد؟':'حذف'}</button></div>
+ <p class="demo">المعلومات من إدخالكم. لأي سؤال طبي راجعوا الطبيب أو الصيدلي.</p>`}
+function memberSheet(){const m=sheet.draft,isNew=!mem(m.id);
+ return `<h3>${isNew?'شخص جديد':'تعديل '+esc(m.name)}</h3>
+ <div class="row"><div class="g"><p class="label">الاسم</p><input class="input" data-m="name" value="${esc(m.name)}" placeholder="مثل: أمي"></div><div class="g"><p class="label">الصلة</p><input class="input" data-m="rel" value="${esc(m.rel)}" placeholder="اختياري"></div></div>
+ <div class="g"><p class="label">اللون</p><div class="swatches">${COLORS.map(c=>`<button style="background:${c}" class="${m.color===c?'on':''}" data-a="mColor" data-v="${c}" aria-label="لون"></button>`).join('')}</div></div>
+ <div class="g"><p class="label">الحساسية (اختياري)</p>${(m.allergies||[]).length?`<div class="chips" style="margin-bottom:6px">${m.allergies.map((a,i)=>`<button class="chip" data-a="rmAl" data-v="${i}">${esc(a)} ${I.x.replace('<svg','<svg style="width:14px;height:14px"')}</button>`).join('')}</div>`:''}<div class="row"><input class="input" id="alIn" placeholder="مثل: بنسلين"><button class="btn soft sm" style="flex:none;width:auto" data-a="addAl">إضافة</button></div></div>
+ <button class="btn" data-a="saveMember">${I.check} حفظ</button>
+ ${isNew?'':`<button class="btn red sm" style="margin-top:8px" data-a="delMember">${armed==='u'+m.id?`متأكد؟ بتنحذف أدويته (${S.meds.filter(x=>x.mid===m.id).length})`:'حذف الشخص'}</button>`}`}
+function logSheet(){const L=S.log.filter(l=>medById(l.medId)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,60);
+ return `<h3>سجل الجرعات</h3>${L.length?`<div class="card">${L.map(l=>{const m=medById(l.medId),w=mem(l.mid);return `<div class="set"><span class="chk ${l.st}" style="width:36px;height:36px">${l.st==='taken'?I.check:I.skip}</span><span class="tx">${esc(m.name)}<small>${esc(w?w.name:'')} · ${l.st==='taken'?'أخذ':'تخطّي'} · ${l.date===today()?'اليوم':fmtD(l.date)} ${fmtT(l.time.slice(0,5))}</small></span><button class="tbtn" data-a="undo" data-v="${esc(l.k)}">تراجع</button></div>`}).join('')}</div>`:`<div class="empty">السجل فاضي</div>`}`}
+// ---------- التقارير ----------
+const RTYPES=['تقرير','تحليل','وصفة','أشعة','أخرى'];
+function reportsV(){const R=[...(S.reports||[])].filter(r=>!rf||r.mid===rf).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return `<div class="row" style="margin-bottom:8px"><button class="btn" data-a="repShoot">${I.cam} صوّر ورقة</button><button class="btn soft" data-a="repPick">${I.img} من الألبوم</button></div>
+ ${S.members.length>1?`<div class="chips" style="margin-bottom:8px"><button class="chip ${!rf?'on':''}" data-a="rf" data-v="">الكل</button>${S.members.map(m=>`<button class="chip ${rf===m.id?'on':''}" data-a="rf" data-v="${m.id}"><i style="background:${rf===m.id?'#fff':m.color}"></i>${esc(m.name)}</button>`).join('')}</div>`:''}
+ ${R.length?R.map(r=>{const w=mem(r.mid);return `<button class="rep" data-a="repOpen" data-v="${r.id}"><img src="${r.photo}" alt=""><span class="info"><div class="nm1">${esc(r.title||r.type)}</div><div class="mt1">${esc(r.type)} · ${w?esc(w.name):''} · ${r.date?fmtD(r.date):''}</div></span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button>`}).join(''):`<div class="empty"><b>ما في تقارير</b>صوّر أي ورقة: تقرير، تحليل، وصفة، أشعة… وتنحفظ بملف الشخص.</div>`}
+ <p class="demo">التقارير تنحفظ كصور فقط — قراءتها وشرحها ميزة قريبة.</p>`}
+function repSheet(){const r=sheet.draft,isNew=!(S.reports||[]).find(x=>x.id===r.id);
+ return `<h3>${isNew?'حفظ ورقة جديدة':esc(r.title||r.type)}</h3><img class="bigimg" src="${r.photo}" alt="">
+ <div class="g"><p class="label">لمين؟</p><div class="chips">${S.members.map(m=>`<button class="chip ${r.mid===m.id?'on':''}" data-a="rMid" data-v="${m.id}"><i style="background:${r.mid===m.id?'#fff':m.color}"></i>${esc(m.name)}</button>`).join('')}</div></div>
+ <div class="g"><p class="label">النوع</p><div class="chips">${RTYPES.map(t=>`<button class="chip ${r.type===t?'on':''}" data-a="rType" data-v="${t}">${t}</button>`).join('')}</div></div>
+ <div class="row"><div class="g"><p class="label">العنوان</p><input class="input" data-r="title" value="${esc(r.title)}" placeholder="مثل: تحليل دم"></div><div class="g"><p class="label">التاريخ</p><input class="input" data-r="date" type="date" value="${esc(r.date)}"></div></div>
+ <button class="btn" data-a="repSave">${I.check} حفظ</button>${isNew?'':`<button class="btn red sm" style="margin-top:8px" data-a="repDel">${armed==='r'+r.id?'متأكد؟':'حذف'}</button>`}`}
+
+// ---------- حسابي ----------
+function accountV(){const a=S.account;
+ return `<div class="acct"><span class="av2" style="background:var(--brand)">${a?esc(ini(a.email)):I.user.replace('<svg','<svg style="width:28px;height:28px"')}</span><div class="info"><b>${esc(S.user.name||'ضيف')}</b><span>${a?esc(a.email):'تستخدم التطبيق كضيف — بياناتك على هذا الجهاز'}</span></div></div>
+ ${a?`<button class="btn red sm" data-a="logout" style="margin-bottom:4px">${I.out} ${armed==='out'?'متأكد؟ اضغط مرة ثانية':'تسجيل الخروج'}</button>`:`<div class="row" style="margin-bottom:4px"><button class="btn sm" data-a="login" data-v="in">${I.mail} تسجيل الدخول</button><button class="btn soft sm" data-a="login" data-v="up">إنشاء حساب</button></div>`}
+ <p class="demo" style="margin-bottom:4px">تجريبي: الحسابات الحقيقية ومزامنة الأجهزة تنضاف مع نسخة التطبيق.</p>
+ <div class="label2">الإعدادات</div>${settingsBody()}`}
+function loginSheet(){const up=sheet.mode==='up';return `<h3>${up?'إنشاء حساب':'تسجيل الدخول'}</h3>
+ <div class="g"><p class="label">الإيميل</p><input class="input" id="lgE" type="email" inputmode="email" autocomplete="email" placeholder="name@email.com"></div>
+ <div class="g"><p class="label">كلمة السر</p><input class="input" id="lgP" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="6 أحرف أو أكثر"></div>
+ <button class="btn" data-a="doLogin">${up?'إنشاء الحساب':'دخول'}</button><button class="tbtn" data-a="login" data-v="${up?'in':'up'}">${up?'عندك حساب؟ سجّل دخول':'ما عندك حساب؟ أنشئ حساب'}</button>
+ <p class="demo">نسخة تجريبية: الدخول محفوظ على هذا الجهاز فقط ولا تنرسل كلمة السر لأي مكان.</p>`}
+function addChoiceSheet(){const m=mem(sheet.mid);return `<h3>إضافة جرعة${m?' لـ '+esc(m.name):''}</h3><div class="choice"><button data-a="addCam" data-v="${sheet.mid}"><span class="c" style="background:#D68A00">${I.cam}</span>صوّر العلبة<small>إذا الجرعة مكتوبة على العلبة أو الوصفة</small></button><button data-a="addManual" data-v="${sheet.mid}"><span class="c" style="background:var(--brand)">${I.edit}</span>يدوي<small>تكتب الدواء والمواعيد بنفسك</small></button></div>`}
+function notifSheet(){const N=notifs();
+ return `<h3>${I.bell.replace('<svg','<svg style="width:24px;height:24px"')} التنبيهات</h3>${N.length?`<div class="card">${N.map(n=>n.k==='dose'?`<div class="nt"><span class="ni" style="background:${n.late?'var(--amber-soft)':'var(--soft)'};color:${n.late?'var(--amber)':'var(--acc)'}">${I.clock}</span><span class="tx">${esc(n.txt)}<small>${esc(n.sub)}</small></span><button class="btn sm" style="width:auto;padding:0 12px" data-a="ntTake" data-v="${n.x.k}">أخذت</button></div>`:`<button class="nt" style="width:100%" data-a="med" data-v="${n.m.id}"><span class="ni" style="background:var(--${n.c}-soft);color:var(--${n.c})">${n.c==='red'?I.cal:I.box}</span><span class="tx">${esc(n.txt)}<small>${esc(n.sub)}</small></span></button>`).join('')}</div>`:`<div class="empty"><b>ما في تنبيهات</b>كل شي تمام</div>`}
+ <p class="demo">التنبيهات تطلع هني داخل التطبيق؛ إشعارات الجوال تنضاف مع نسخة التطبيق.</p>`}
+function settingsBody(){const s=S.set,hasDemo=S.meds.some(m=>m.demo);const sg=(a,opts,v)=>`<div class="seg" style="flex:none">${opts.map(o=>`<button class="${v===o[0]?'on':''}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+ return `<div class="card">
+  <div class="set"><span class="si">${I.users}</span><span class="tx">اسمك</span><input class="input" style="width:150px;height:42px" id="setName" value="${esc(S.user.name)}"></div>
+  <div class="set"><span class="si">${I.moon}</span><span class="tx">الوضع</span>${sg('setTheme',[['auto','تلقائي'],['light','صباحي'],['dark','مسائي']],s.theme)}</div>
+  <button class="set" data-a="setOpen"><span class="si">${I.pin}</span><span class="tx">افتح على الصفحة المثبّتة<small>${pinned()?esc(pinned().name):''} بدل الرئيسية</small></span><span class="sw ${s.openPinned?'on':''}"></span></button>
+ </div>
+ <div class="card">
+  <div class="set"><span class="si">${I.cal}</span><span class="tx">نبّهني قبل انتهاء الصلاحية</span>${sg('setExp',[[15,'15'],[30,'30'],[60,'60']],s.expDays)}</div>
+  <div class="set"><span class="si">${I.box}</span><span class="tx">نبّهني قبل نفاد الكمية (أيام)</span>${sg('setLow',[[3,'3'],[5,'5'],[7,'7']],s.lowDays)}</div>
+  <button class="set" data-a="setRemind"><span class="si">${I.bell}</span><span class="tx">تذكير الجرعات داخل التطبيق<small>إشعارات الجوال تنضاف مع نسخة التطبيق</small></span><span class="sw ${s.remind?'on':''}"></span></button>
+  <button class="set" data-a="openLog"><span class="si">${I.list}</span><span class="tx">سجل الجرعات</span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button>
+ </div>
+ <div class="card">
+  <div class="set"><span class="si">${I.shield}</span><span class="tx">بياناتك<small>محفوظة على هذا الجهاز فقط</small></span></div>
+  ${hasDemo?`<button class="set" data-a="delDemo"><span class="si">${I.trash}</span><span class="tx">${armed==='demo'?'متأكد؟ اضغط مرة ثانية':'حذف البيانات التجريبية'}</span></button>`:`<button class="set" data-a="loadDemo"><span class="si">${I.refresh}</span><span class="tx">تحميل بيانات تجريبية<small>تستبدل بياناتك الحالية</small></span></button>`}
+  <button class="set" data-a="wipe"><span class="si" style="background:var(--red-soft);color:var(--red)">${I.trash}</span><span class="tx" style="color:var(--red)">${armed==='wipe'?'متأكد؟ بينحذف كل شي':'حذف كل البيانات'}</span></button>
+  <button class="set" data-a="replay"><span class="si">${I.refresh}</span><span class="tx">عرض الانترو من جديد</span></button>
+ </div>
+ <p class="demo">التطبيق أداة تنظيم فقط: ما يشخّص ولا يغيّر جرعات.<br><span class="en">Dawakhana</span> — نسخة تجريبية · الفكرة والتطوير: عبدالرحمن الفهد<br><span class="fakkah" style="margin-top:6px">${NOTCH}FAKKAH</span></p>`}
+
+// ================= الصور =================
+function shrink(file,max=560){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function onPhoto(file){if(!file||!D)return;try{D.photo=await shrink(file)}catch(e){toast('ما قدرنا نفتح الصورة');return}
+ if(tab!=='add'){hist.push([tab,cur]);tab='add';cur={};window.scrollTo(0,0)}
+ D.res=null;D.from={};D.source='photo';let lim=null;try{lim=sampler&&await sampler.limits()}catch(e){}
+ if(!sampler||!(lim&&lim.images)){D.res={ok:false,msg:'انحفظت الصورة. القراءة التلقائية تشتغل داخل تطبيق Claude؛ هني اكتب البيانات من العبوة.'};render();return}
+ D.reading=true;render();
+ const prompt=`You are reading a photo of a medicine package, label or prescription for a family medication organizer. Copy ONLY what is clearly printed. Never guess, infer, complete or translate drug names. If a field is not clearly legible or not present, return null. Return ONLY this JSON:
+{"legible":true|false,"name":string|null,"strength":string|null,"form":"حبوب"|"كبسولة"|"شراب"|"قطرة"|"بخاخ"|"إبرة"|"كريم"|"أخرى"|null,"usage":string|null,"ingredient":string|null,"expiry":"YYYY-MM-DD"|null}
+"usage" = directions exactly as written. "expiry" only if an expiry date (EXP) is clearly printed; for month/year use the last day of that month. legible=false if the image is blurry or not a medicine.`;
+ try{const r=await sampler.json(prompt,{images:[file],modelTier:'default'});D.reading=false;
+  if(r&&r.legible!==false)['name','strength','form','usage','ingredient','expiry'].forEach(k=>{const v=r[k];if(v==null||v==='')return;if(k==='form'&&!FORMS[v])return;if(k==='expiry'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;D[k]=String(v).slice(0,120);D.from[k]=1});
+  if(D.from.form)D.unit=UNITOF[D.form];
+  D.res=D.from.name?{ok:true,msg:`قرينا: ${esc(D.name)}${D.strength?' · '+esc(D.strength):''} — راجع الحقول الخضراء.`}:{ok:false,msg:'الصورة مو واضحة لقراءة اسم الدواء — ما راح نخمّن. أعد التصوير أو اكتب يدويًا.'};
+ }catch(e){D.reading=false;D.res={ok:false,msg:e&&e.code==='not_granted'?'ما انسمح بقراءة الصورة. اكتب البيانات يدويًا.':'ما قدرنا نقرا الصورة الحين. أعد المحاولة أو اكتبها يدويًا.'}}
+ render()}
+['cam','pick'].forEach(id=>$('#'+id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(photoFor==='rep')onReport(f);else onPhoto(f)}));
+async function onReport(file){if(!file)return;let ph;try{ph=await shrink(file,1000)}catch(e){toast('ما قدرنا نفتح الصورة');return}armed='';sheet={t:'rep',draft:{id:uid(),mid:rf||(pinned()||{}).id||'',type:'تقرير',title:'',date:today(),photo:ph}};renderSheet()}
+
+// ================= الأحداث =================
+function startApp(withDemo){S.user.name=(($('#uname')||{}).value||'').trim();
+ if(withDemo)demo();else{S.members=setupSel.map((r,i)=>({id:uid(),name:r==='أنا'&&S.user.name?S.user.name:r,rel:r,color:COLORS[i%COLORS.length],allergies:[]}));S.meds=[];S.log=[];S.pin=S.members[0].id}
+ S.flags.intro=true;save();view='app';tab='home';hist=[];render()}
+const A={
+ skipSplash(){endSplash()},
+ introNext(){S.flags.intro=true;save();view='app';tab='home';hist=[];showName=!S.flags.asked&&!S.members.some(m=>m.rel==='أنا');render()},
+ npSave(){const n=$('#npName').value.trim();if(!n)return toast('اكتب اسمك');S.user.name=n;let me=S.members.find(m=>m.rel==='أنا');if(me)me.name=n;else{me={id:uid(),name:n,rel:'أنا',color:COLORS[0],allergies:[]};S.members.unshift(me)}S.pin=me.id;S.flags.asked=true;showName=false;save();render();toast('انضافت صفحتك')},
+ npCancel(){S.flags.asked=true;showName=false;save();render()},toIntro(){view='intro';render()},toNotice(){view='notice';render()},
+ noticeOk(){S.flags.notice=true;save();view='intro';render()},
+ setupSel(v){const n=$('#uname').value;setupSel=setupSel.includes(v)?setupSel.filter(x=>x!==v):[...setupSel,v];render();$('#uname').value=n},
+ startEmpty(){if(!setupSel.length){toast('اختر شخص واحد على الأقل');return}startApp(false)},startDemo(){startApp(true)},
+ tab(v){hist=[];tab=v;cur={};armed='';window.scrollTo(0,0);render()},
+ back(){back()},
+ person(id){go('person',{id})},
+ add(v){go('add',{mid:v})},
+ pin(id){S.pin=id;save();render();if(tab==='person')toast(`انثبّتت صفحة ${mem(id).name} على الرئيسية`)},
+ settings(){A.tab('account')},
+ openLog(){sheet={t:'log'};renderSheet()},
+ toggle(k){const x=findDose(k);if(!x)return;const l=logOf(k);if(l){const prev=l.st;setLog(x,null);toast('انشال التسجيل',()=>setLog(x,prev))}else{setLog(x,'taken');toast(`سجّلنا: أخذ ${x.med.name}`,()=>setLog(x,null))}},
+ undo(k){const x=findDose(k);if(x)setLog(x,null);else{S.log=S.log.filter(l=>l.k!==k);save();render()}},
+ toastUndo(){if(toastUndo){const f=toastUndo;toastUndo=null;f();$('#toast').classList.remove('show')}},
+ prn(id){const m=medById(id),d=new Date(),t=`${pad(d.getHours())}:${pad(d.getMinutes())}`;const x={med:m,date:today(),time:t,k:`${id}|${today()}|${t}#${Date.now()}`};setLog(x,'taken');toast('سجّلنا جرعة الحين',()=>setLog(x,null))},
+ med(id){armed='';sheet={t:'med',id};renderSheet()},
+ closeBg(_,e){if(e.target.classList.contains('sheet-bg')){sheet=null;armed='';renderSheet()}},
+ qty(v){const m=medById(sheet.id);if(m.qty==null)m.qty=0;m.qty=Math.max(0,+m.qty+(+v));save();render()},
+ editMed(id){const m=medById(id);sheet=null;hist.push([tab,cur]);tab='add';cur={};D=Object.assign({},m,{editId:id,qty:m.qty==null?'':m.qty,times:[...m.times],days:m.days==='all'?'all':[...m.days],from:{},ok:false,res:null,reading:false});window.scrollTo(0,0);render()},
+ activeMed(id){const m=medById(id);m.active=!m.active;save();render();toast(m.active?'تفعّل الدواء':'توقف الدواء')},
+ delMed(id){if(armed!=='m'+id){armed='m'+id;renderSheet();return}S.meds=S.meds.filter(m=>m.id!==id);S.log=S.log.filter(l=>l.medId!==id);armed='';sheet=null;save();render();toast('انحذف الدواء')},
+ addCam(v){sheet=null;renderSheet();newDraft(v);photoFor='med';$('#cam').click()},
+ addDose(v){sheet={t:'addChoice',mid:v||''};renderSheet()},
+ addManual(v){sheet=null;go('add',{mid:v})},
+ dMid(v){D.mid=v;render()},
+ shoot(){if(!D.reading){photoFor='med';$('#cam').click()}},pick(){photoFor='med';$('#pick').click()},
+ repShoot(){photoFor='rep';$('#cam').click()},repPick(){photoFor='rep';$('#pick').click()},
+ rf(v){rf=v;render()},
+ repOpen(id){armed='';sheet={t:'rep',draft:JSON.parse(JSON.stringify(S.reports.find(r=>r.id===id)))};renderSheet()},
+ rMid(v){sheet.draft.mid=v;renderSheet()},rType(v){sheet.draft.type=v;renderSheet()},
+ repSave(){const d=sheet.draft;if(!d.mid)return toast('اختر لمين الورقة');const i=S.reports.findIndex(r=>r.id===d.id);if(i>=0)S.reports[i]=d;else S.reports.push(d);sheet=null;save();if(tab!=='reports'){hist=[];tab='reports'}render();toast('انحفظت الورقة')},
+ repDel(){const d=sheet.draft;if(armed!=='r'+d.id){armed='r'+d.id;renderSheet();return}S.reports=S.reports.filter(r=>r.id!==d.id);armed='';sheet=null;save();render();toast('انحذفت')},
+ notifs(){armed='';sheet={t:'notifs'};renderSheet()},
+ ntTake(k){const x=findDose(k);if(x){setLog(x,'taken');toast(`سجّلنا: أخذ ${x.med.name}`,()=>setLog(x,null))}},
+ login(v){sheet={t:'login',mode:v};renderSheet()},
+ doLogin(){const e=$('#lgE').value.trim(),p=$('#lgP').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('اكتب إيميل صحيح');if(p.length<6)return toast('كلمة السر 6 أحرف أو أكثر');S.account={email:e,since:today()};sheet=null;save();render();toast('سجّلت دخولك')},
+ logout(){if(armed!=='out'){armed='out';render();return}S.account=null;armed='';save();render();toast('سجّلت خروجك — بياناتك باقية على الجهاز')},
+ dAsn(v){D.asNeeded=v==='1';render()},
+ addTime(){const l=D.times[D.times.length-1];const h=l?(+l.split(':')[0]+8)%24:8;D.times.push(`${pad(h)}:00`);render()},
+ rmTime(i){D.times.splice(+i,1);render()},
+ wd(i){i=+i;D.days=D.days.includes(i)?D.days.filter(x=>x!==i):[...D.days,i].sort();render()},
+ dOk(){D.ok=!D.ok;render()},
+ saveMed(){if(!D.ok)return;if(!D.mid)return toast('اختر لمين الدواء');if(!D.name.trim())return toast('اكتب اسم الدواء');
+  if(!D.asNeeded&&!D.times.length)return toast('أضف موعد أو اختر «عند الحاجة»');if(!D.asNeeded&&D.days!=='all'&&!D.days.length)return toast('اختر يوم واحد على الأقل');
+  const pd=+D.perDose;if(!(pd>0))return toast('اكتب الجرعة كما في الوصفة');
+  const o={mid:D.mid,name:D.name.trim(),strength:D.strength.trim(),form:D.form,perDose:pd,unit:D.unit,usage:D.usage.trim(),times:[...new Set(D.times)].sort(),days:D.days,asNeeded:D.asNeeded,qty:D.qty===''||D.qty==null?null:Math.max(0,+D.qty),expiry:D.expiry,ingredient:D.ingredient.trim(),notes:D.notes.trim(),photo:D.photo,source:D.source};
+  const was=D.editId;if(was)Object.assign(medById(was),o,{demo:false});else S.meds.push(Object.assign({id:uid(),created:today(),order:S.meds.length+100,active:true},o));
+  save();D=null;back();toast(was?'انحفظ التعديل':'انحفظ الدواء')},
+ newMember(){armed='';sheet={t:'member',draft:{id:uid(),name:'',rel:'',color:COLORS[S.members.length%COLORS.length],allergies:[]}};renderSheet()},
+ editMember(id){armed='';sheet={t:'member',draft:JSON.parse(JSON.stringify(mem(id)))};renderSheet()},
+ mColor(v){sheet.draft.color=v;renderSheet()},
+ addAl(){const i=$('#alIn'),v=i.value.trim();if(!v)return;sheet.draft.allergies=[...(sheet.draft.allergies||[]),v];renderSheet()},
+ rmAl(i){sheet.draft.allergies.splice(+i,1);renderSheet()},
+ saveMember(){const d=sheet.draft;if(!d.name.trim())return toast('اكتب الاسم');d.name=d.name.trim();const i=S.members.findIndex(x=>x.id===d.id);if(i>=0)S.members[i]=d;else S.members.push(d);if(!S.pin)S.pin=d.id;if(D&&!D.mid)D.mid=d.id;sheet=null;save();render();toast('انحفظ')},
+ delMember(){const d=sheet.draft;if(armed!=='u'+d.id){armed='u'+d.id;renderSheet();return}S.members=S.members.filter(x=>x.id!==d.id);const ids=S.meds.filter(m=>m.mid===d.id).map(m=>m.id);S.meds=S.meds.filter(m=>m.mid!==d.id);S.log=S.log.filter(l=>!ids.includes(l.medId));if(S.pin===d.id)S.pin=(S.members[0]||{}).id||'';armed='';sheet=null;save();if(tab==='person'){tab='people';hist=[]}render();toast('انحذف')},
+ setTheme(v){S.set.theme=v;save();render()},setExp(v){S.set.expDays=+v;save();render()},setLow(v){S.set.lowDays=+v;save();render()},
+ setRemind(){S.set.remind=!S.set.remind;save();render()},setOpen(){S.set.openPinned=!S.set.openPinned;save();render()},
+ delDemo(){if(armed!=='demo'){armed='demo';render();return}const ids=S.meds.filter(m=>m.demo).map(m=>m.id);S.meds=S.meds.filter(m=>!m.demo);S.log=S.log.filter(l=>!l.demo&&!ids.includes(l.medId));armed='';save();render();toast('انحذفت البيانات التجريبية')},
+ loadDemo(){demo();save();render();toast('انضافت بيانات تجريبية')},
+ wipe(){if(armed!=='wipe'){armed='wipe';render();return}const n=S.flags.notice;S=fresh();S.flags.notice=n;S.flags.intro=true;armed='';sheet=null;D=null;save();view='app';tab='home';showName=true;render()},
+ replay(){sheet=null;view='splash';render();startSplash()},
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t.dataset.v,e)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.f&&D&&t.tagName!=='SELECT')D[t.dataset.f]=t.value;
+ else if(t.dataset.t!=null&&D)D.times[+t.dataset.t]=t.value;
+ else if(t.dataset.m&&sheet&&sheet.draft)sheet.draft[t.dataset.m]=t.value;
+ else if(t.dataset.r&&sheet&&sheet.draft)sheet.draft[t.dataset.r]=t.value;
+ else if(t.id==='q'){q=t.value.trim();const p=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}
+ else if(t.id==='setName'){S.user.name=t.value.trim();save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.tagName!=='SELECT'||!D||!t.dataset.f)return;
+ if(t.dataset.f==='daysMode'){D.days=t.value==='all'?'all':(D.days==='all'?[0,1,2,3,4,5,6]:D.days);render();return}
+ D[t.dataset.f]=t.value;if(t.dataset.f==='form'){D.unit=UNITOF[t.value]||D.unit;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='npName'){e.preventDefault();A.npSave()}if(e.key==='Enter'&&e.target.id==='alIn'){e.preventDefault();A.addAl()}if(e.key==='Escape'&&sheet){sheet=null;renderSheet()}});
+
+// ================= البداية =================
+let splashT;
+function endSplash(){clearTimeout(splashT);const s=$('.splash');if(!s||s.classList.contains('out'))return;s.classList.add('out');
+ setTimeout(()=>{view=!S.flags.notice?'notice':!S.flags.intro?'intro':'app';if(view==='app'&&!S.flags.asked&&!S.members.length)showName=true;if(view==='app'){hist=[];if(S.set.openPinned&&pinned()){tab='person';cur={id:pinned().id};hist=[['home',{}]]}else{tab='home';cur={}}}render()},300)}
+function startSplash(){clearTimeout(splashT);splashT=setTimeout(endSplash,1900)}
+setInterval(()=>{if(view==='app'&&!sheet&&!document.activeElement.matches('input'))render()},60000);
+render();startSplash();
+}
+</script>
+</body>
+</html>
