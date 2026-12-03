@@ -411,6 +411,21 @@ main.mhome .quad{flex:1;min-height:0;height:auto;gap:8px}
 .introBar .btn{min-height:56px;border-radius:18px;box-shadow:0 10px 24px -10px rgba(0,60,45,.6);background:linear-gradient(150deg,#0A7A61,#005A49)}
 .quad .ms:not(button){cursor:default}
 .mini.fill .ms{flex:1;width:auto}
+/* tap targets >= 44px */
+@media (min-width:900px){main.t-account{column-count:2;column-gap:14px;max-width:1040px;margin-inline:auto}main.t-account>*{break-inside:avoid;max-width:none!important}main.t-account>.label2{break-after:avoid}}
+.stepper button{width:44px;height:44px}.time button{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}.tbtn{min-height:44px}.item .info{min-height:44px}
+.shot{height:112px}
+.acct{padding:8px 12px}.acct .av2{width:44px;height:44px}.acc2 .tx{font-size:15px;line-height:1.25}
+.acc2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.acc2 .set{border-bottom:0}.acc2 .set>svg:last-child{display:none}
+.hbtn{width:44px;height:44px}.seg button{min-height:44px;min-width:44px}.set .input{height:44px!important}.quad .qh{min-height:44px}.chip{height:44px}
+.grp>summary{list-style:none;cursor:pointer}.grp>summary::-webkit-details-marker{display:none}
+.grp:not([open])>summary{border-bottom:0}.grp svg.gchev{transition:transform .15s}.grp[open] svg.gchev{transform:rotate(-90deg)}html[dir=ltr] .grp[open] svg.gchev{transform:scaleX(-1) rotate(-90deg)}
+/* ===== scroll-less home: tiles fit the row, no sideways scrolling ===== */
+.quad .mini{overflow:hidden}
+.quad .mini>.ms{flex:1 1 0;width:auto;max-width:112px}
+.quad .mini>.ms.empty2{max-width:none}
+@media (max-height:740px){.quad .qh{min-height:0}.ms.more .nm{display:none}main.mhome .topband{flex:.6 1 0;min-height:64px}}@media (max-height:740px) and (min-width:360px){main.mhome .topband .tbb{flex-direction:row}}@media (max-height:740px) and (max-width:359px){main.mhome .topband{min-height:108px}}
+.ms.more{color:var(--h)}.ms.more b{font-size:20px;font-weight:700;line-height:1}
 @media (max-height:740px){.introNote{font-size:13.5px;line-height:1.45;padding:6px 10px}}
 
 /* ===== v11: تنبيه تسجيل الاسم ===== */
@@ -720,7 +735,7 @@ function shell(){const n=expAlerts().length,nn=notifs().length;let title,body,le
  else if(tab==='account'){title='حسابي';body=accountV()}
  const isRoot=TABS.some(t=>t[0]===tab);
  return `${tab==='home'?'':`<header class="head">`}${tab==='home'?'':`${isRoot?'':`<button class="hbtn" data-a="back" aria-label="رجوع">${I.back}</button>`}<div class="t">${title}</div>${left}<button class="hbtn" data-a="gsOpen" aria-label="بحث">${I.search}</button><button class="hbtn" data-a="notifs" aria-label="التنبيهات">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></header>`}
- <main class="${tab==='home'?'mhome':''}">${body}</main>
+ <main class="${tab==='home'?'mhome':'t-'+tab}">${body}</main>
  <nav class="tabs">${TABS.map(t=>t[0]==='home'?`<button class="homeb ${tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="hc">${t[2]}</span><span>${t[1]}</span></button>`:`<button class="${tab===t[0]||(t[0]==='people'&&tab==='person')?'on':''}" data-a="tab" data-v="${t[0]}">${t[2]}<span>${t[1]}</span>${t[0]==='exp'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`}
 
 // ---------- مربعات ----------
@@ -739,7 +754,10 @@ const msPerson=m=>{const n=S.meds.filter(x=>x.mid===m.id&&x.active).length;retur
 const msMed=(m,showWho)=>{const w=mem(m.mid);return `<button class="ms" data-a="med" data-v="${m.id}"><span class="dot" style="background:${dotColor(m)}"></span><span class="mi" style="background:${tint(w.color,14)};color:${w.color}">${m.photo?`<img src="${m.photo}" alt="">`:FORMIC(m.form)}</span><span class="nm">${short(m.name)}</span><span class="sub">${showWho?esc(w.name):m.strength?esc(m.strength):m.asNeeded?'عند الحاجة':esc(m.times.length+' مرات يوميًا').replace('1 مرات','مرة').replace('2 مرات','مرتين')}</span></button>`};
 const msDose=x=>{const s=status(x),[t,p]=hm(x.time);return `<button class="ms dose ${s}" data-a="toggle" data-v="${x.k}"><span class="tm">${t}<small>${p==='صباحًا'?'ص':'م'}</small></span><span class="nm">${short(x.med.name)}</span><span class="ok">${s==='taken'?I.check:''}</span></button>`};
 const msAdd=(a,v,l,ic=I.plus)=>`<button class="ms add" data-a="${a}" data-v="${v||''}"><span class="pl">${ic}</span>${l}</button>`;
-function band(k,title,sub,ic,tab,items,add){return `<section class="qc" style="--h:${HUE[k]}"><span class="wm">${ic}</span><button class="qh" data-a="tab" data-v="${tab}"><span class="qi">${ic}</span><span class="tt"><b>${title}</b><small>${sub}</small></span><span class="more">الكل${I.chev}</span></button><div class="rowx"><div class="mini">${items.length?items.join(''):`<div class="ms empty2">${{pharm:'ما في أدوية للحين — صوّرها',people:'اضغط + وأضف شخص',meds:'ما في أدوية مضافة',doses:'ما في جرعات اليوم'}[k]}</div>`}</div>${add}</div></section>`}
+const homeCap=()=>{const W=innerWidth,q=Math.min(W,1064)-24,col=W>=760?(q-12)/2:Math.min(W,480)-24;return Math.max(2,Math.min(6,Math.floor((col-22-88+8)/78)))};let lastCap=homeCap();
+function capItems(items,tab){const c=homeCap();if(items.length<=c)return items;const n=items.length-(c-1);return items.slice(0,c-1).concat(`<button class="ms more" data-a="tab" data-v="${tab}"><b dir="ltr">+${n}</b><span class="nm">الكل</span></button>`)}
+addEventListener('resize',()=>{const c=homeCap();if(c!==lastCap){lastCap=c;if(view==='app'&&tab==='home'&&!sheet)render()}});
+function band(k,title,sub,ic,tab,items,add){return `<section class="qc" style="--h:${HUE[k]}"><span class="wm">${ic}</span><button class="qh" data-a="tab" data-v="${tab}"><span class="qi">${ic}</span><span class="tt"><b>${title}</b><small>${sub}</small></span><span class="more">الكل${I.chev}</span></button><div class="rowx"><div class="mini">${items.length?capItems(items,tab).join(''):`<div class="ms empty2">${{pharm:'ما في أدوية للحين — صوّرها',people:'اضغط + وأضف شخص',meds:'ما في أدوية مضافة',doses:'ما في جرعات اليوم'}[k]}</div>`}</div>${add}</div></section>`}
 function namePromptV(){if(!showName)return'';return `<div class="npbg"></div><div class="npop" role="dialog" aria-modal="true"><div class="nhd">${ICO(56)}<b>سجّل اسمك</b></div><input class="input" id="npName" placeholder="اكتب اسمك" autocomplete="given-name"><div class="row"><button class="btn sm" data-a="npSave">سجّل</button><button class="btn soft sm" data-a="npCancel">إلغاء</button></div></div>`}
 function homeV(){const p=pinned(),nn=notifs().length,d=new Date();
  const top=`<div class="topband">${ICO(52)}<div class="nm"><b>Dawakhana</b><span>${DAYS[d.getDay()]}، ${d.getDate()} ${MONTHS[d.getMonth()]}</span></div><div class="tbb"><button class="hbtn" data-a="gsOpen" aria-label="بحث">${I.search}</button><button class="hbtn" data-a="notifs" aria-label="التنبيهات">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div></div>`;
@@ -756,10 +774,10 @@ function homeV(){const p=pinned(),nn=notifs().length,d=new Date();
  const me=p.rel==='أنا',ea=expAlerts().length,nx=ds.find(x=>!logOf(x.k));
  const an=homeAnim?'':' anim';homeAnim=true;
  return `<div class="quad${an}">${top}
- ${band('pharm','صيدليتي',`${all.length} أدوية بالبيت${ea?` · ${ea} تحتاج انتباه`:''}`,I.box,'pharm',all.slice(0,3).map(m=>msMed(m,true)),msAdd('addCam','','صوّر',I.cam))}
- ${band('people','الأشخاص',`${S.members.length} أفراد · اضغط على الاسم لعرض أدويته`,I.users,'people',S.members.map(msPerson),msAdd('newMember','','شخص'))}
+ ${band('pharm','صيدليتي',`${all.length} أدوية بالبيت${ea?` · ${ea} تحتاج انتباه`:''}`,I.box,'pharm',all.map(m=>msMed(m,true)),msAdd('addCam','','صوّر',I.cam))}
+ ${band('people','الأشخاص',`${S.members.length} أفراد · اضغط على الاسم لعرض أدويته`,I.users,'people',(()=>{const L=[...S.members],i=L.indexOf(p);if(i>=homeCap()-1&&L.length>homeCap()){L.splice(i,1);L.unshift(p)}return L.map(msPerson)})(),msAdd('newMember','','شخص'))}
  ${band('meds',me?'أدويتي':'أدوية '+esc(p.name),mine.length?`${mine.length} ${mine.length>2&&mine.length<11?'أدوية':'دواء'}`:'ما في أدوية مضافة',I.pill,'meds',mine.map(m=>msMed(m,false)),msAdd('addCam',p.id,'صوّر',I.cam))}
- ${band('doses',me?'جرعاتي':'جرعات '+esc(p.name),ds.length?(nx?`أخذت ${done} من ${ds.length} · الجاية ${fmtT(nx.time)}`:`خلصت جرعات اليوم ✓`):'ما في جرعات اليوم',I.clock,'meds',ds.length?ds.map(msDose):[`<div class="ms empty2">ما في جرعات اليوم</div>`],msAdd('addDose',p.id,'جرعة'))}
+ ${band('doses',me?'جرعاتي':'جرعات '+esc(p.name),ds.length?(nx?`أخذت ${done} من ${ds.length} · الجاية ${fmtT(nx.time)}`:`خلصت جرعات اليوم ✓`):'ما في جرعات اليوم',I.clock,'meds',ds.length?(()=>{const c=homeCap();if(ds.length<=c)return ds.map(msDose);const ni=Math.max(0,ds.findIndex(x=>!logOf(x.k)));const st=Math.min(ni,ds.length-(c-1));return ds.slice(st,st+c-1).map(msDose).concat(`<button class="ms more" data-a="tab" data-v="meds"><b dir="ltr">+${ds.length-(c-1)}</b><span class="nm">الكل</span></button>`)})():[`<div class="ms empty2">ما في جرعات اليوم</div>`],msAdd('addDose',p.id,'جرعة'))}
  </div>${namePromptV()}`}
 
 // ---------- الأشخاص ----------
@@ -864,9 +882,9 @@ function repSheet(){const r=sheet.draft,isNew=!(S.reports||[]).find(x=>x.id===r.
 
 // ---------- حسابي ----------
 function accountV(){const a=FKG.acct();
- return `<div class="acct"><span class="av2" style="background:var(--brand)">${a?esc(ini(a.email)):I.user.replace('<svg','<svg style="width:28px;height:28px"')}</span><div class="info"><b>${esc(S.user.name||'ضيف')}</b><span>${a?esc(a.email):'تستخدم التطبيق كضيف — بياناتك على هذا الجهاز'}</span></div></div>
+ return `<div class="acct"><span class="av2" style="background:var(--brand)">${a?esc(ini(a.email)):I.user.replace('<svg','<svg style="width:28px;height:28px"')}</span><div class="info"><b>${esc(S.user.name||'ضيف')}</b>${a?`<span>${esc(a.email)}</span>`:''}</div></div>
  ${FKG.card()}
- <div class="card"><button class="set" data-a="goto" data-v="reports"><span class="si">${I.doc}</span><span class="tx">التقارير والتحاليل<small>${(S.reports||[]).length} ${(S.reports||[]).length===1?'ورقة':'أوراق'}</small></span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button><button class="set" data-a="goto" data-v="meds"><span class="si">${I.pill}</span><span class="tx">${pinned()&&pinned().rel!=='أنا'?'أدوية '+esc(pinned().name):'أدويتي'}</span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button></div>
+ <div class="card acc2"><button class="set" data-a="goto" data-v="reports"><span class="si">${I.doc}</span><span class="tx">التقارير والتحاليل<small>${(S.reports||[]).length} ${(S.reports||[]).length===1?'ورقة':'أوراق'}</small></span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button><button class="set" data-a="goto" data-v="meds"><span class="si">${I.pill}</span><span class="tx">${pinned()&&pinned().rel!=='أنا'?'أدوية '+esc(pinned().name):'أدويتي'}</span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button></div>
  <div class="label2">الإعدادات</div>${settingsBody()}`}
 function loginSheet(){const up=sheet.mode==='up';return `<h3>${up?'إنشاء حساب':'تسجيل الدخول'}</h3>
  <div class="g"><p class="label">الإيميل</p><input class="input" id="lgE" type="email" inputmode="email" autocomplete="email" placeholder="name@email.com"></div>
@@ -877,6 +895,7 @@ function addChoiceSheet(){const m=mem(sheet.mid);return `<h3>إضافة جرعة
 function notifSheet(){const N=notifs();
  return `<h3>${I.bell.replace('<svg','<svg style="width:24px;height:24px"')} التنبيهات</h3>${N.length?`<div class="card">${N.map(n=>n.k==='dose'?`<div class="nt"><span class="ni" style="background:${n.late?'var(--amber-soft)':'var(--soft)'};color:${n.late?'var(--amber)':'var(--acc)'}">${I.clock}</span><span class="tx">${esc(n.txt)}<small>${esc(n.sub)}</small></span><button class="btn sm" style="width:auto;padding:0 12px" data-a="ntTake" data-v="${n.x.k}">أخذت</button></div>`:`<button class="nt" style="width:100%" data-a="med" data-v="${n.m.id}"><span class="ni" style="background:var(--${n.c}-soft);color:var(--${n.c})">${n.c==='red'?I.cal:I.box}</span><span class="tx">${esc(n.txt)}<small>${esc(n.sub)}</small></span></button>`).join('')}</div>`:`<div class="empty"><b>ما في تنبيهات</b>كل شي تمام</div>`}
  <p class="demo">التنبيهات تطلع هني داخل التطبيق وانت فاتحه. عشان ينبهك الجوال: افتح الدواء واضغط «أضف تنبيه المواعيد لتقويم الجوال».</p>`}
+Object.assign(EN,{"يوم قبل الصلاحية":"days before expiry","أيام قبل النفاد":"days before running out"});const SG={};document.addEventListener('toggle',e=>{const g=e.target&&e.target.dataset&&e.target.dataset.g;if(g)SG[g]=e.target.open},true);
 function settingsBody(){const s=S.set,hasDemo=S.meds.some(m=>m.demo);const sg=(a,opts,v)=>`<div class="seg" style="flex:none">${opts.map(o=>`<button class="${v===o[0]?'on':''}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
  return `<div class="card">
   <div class="set"><span class="si">${I.users}</span><span class="tx">اسمك</span><input class="input" style="width:150px;height:42px" id="setName" value="${esc(S.user.name)}"></div>
@@ -884,18 +903,17 @@ function settingsBody(){const s=S.set,hasDemo=S.meds.some(m=>m.demo);const sg=(a
   <div class="set"><span class="si">${I.moon}</span><span class="tx">الوضع</span>${sg('setTheme',[['auto','تلقائي'],['light','صباحي'],['dark','مسائي']],s.theme)}</div>
   <button class="set" data-a="setOpen"><span class="si">${I.pin}</span><span class="tx">افتح على الصفحة المثبّتة<small>${pinned()?esc(pinned().name):''} بدل الرئيسية</small></span><span class="sw ${s.openPinned?'on':''}"></span></button>
  </div>
- <div class="card">
+ <details class="card grp" data-g="alerts" ${SG.alerts?'open':''}><summary class="set"><span class="si">${I.bell}</span><span class="tx">التنبيهات<small>${s.expDays} يوم قبل الصلاحية · ${s.lowDays} أيام قبل النفاد</small></span>${I.chev.replace('class="flip"','class="flip gchev" style="width:18px;height:18px;color:var(--muted)"')}</summary>
   <div class="set"><span class="si">${I.cal}</span><span class="tx">نبّهني قبل انتهاء الصلاحية</span>${sg('setExp',[[15,'15'],[30,'30'],[60,'60']],s.expDays)}</div>
   <div class="set"><span class="si">${I.box}</span><span class="tx">نبّهني قبل نفاد الكمية (أيام)</span>${sg('setLow',[[3,'3'],[5,'5'],[7,'7']],s.lowDays)}</div>
   <button class="set" data-a="setRemind"><span class="si">${I.bell}</span><span class="tx">تذكير الجرعات داخل التطبيق<small>لتنبيه الجوال: افتح الدواء وأضف مواعيده للتقويم</small></span><span class="sw ${s.remind?'on':''}"></span></button>
   <button class="set" data-a="openLog"><span class="si">${I.list}</span><span class="tx">سجل الجرعات</span>${I.chev.replace('<svg','<svg style="width:18px;height:18px;color:var(--muted)"')}</button>
- </div>
- <div class="card">
-  <div class="set"><span class="si">${I.shield}</span><span class="tx">بياناتك<small>محفوظة على هذا الجهاز فقط</small></span></div>
+ </details>
+ <details class="card grp" data-g="data" ${SG.data?'open':''}><summary class="set"><span class="si">${I.shield}</span><span class="tx">بياناتك<small>محفوظة على هذا الجهاز فقط</small></span>${I.chev.replace('class="flip"','class="flip gchev" style="width:18px;height:18px;color:var(--muted)"')}</summary>
   ${hasDemo?`<button class="set" data-a="delDemo"><span class="si">${I.trash}</span><span class="tx">${armed==='demo'?'متأكد؟ اضغط مرة ثانية':'حذف البيانات التجريبية'}</span></button>`:`<button class="set" data-a="loadDemo"><span class="si">${I.refresh}</span><span class="tx">تحميل بيانات تجريبية<small>تستبدل بياناتك الحالية</small></span></button>`}
   <button class="set" data-a="wipe"><span class="si" style="background:var(--red-soft);color:var(--red)">${I.trash}</span><span class="tx" style="color:var(--red)">${armed==='wipe'?'متأكد؟ بينحذف كل شي':'حذف كل البيانات'}</span></button>
   <button class="set" data-a="replay"><span class="si">${I.refresh}</span><span class="tx">عرض الانترو من جديد</span></button>
- </div>
+ </details>
  <p class="demo">التطبيق أداة تنظيم فقط: ما يشخّص ولا يغيّر جرعات.<br><span class="en">Dawakhana</span> — نسخة تجريبية · الفكرة والتطوير: عبدالرحمن الفهد<br><span class="fakkah" style="margin-top:6px">${NOTCH}FIKKHA</span></p>`}
 
 // ================= الصور =================
@@ -1132,7 +1150,7 @@ const gsMake=cfg=>{let el=null,inp=null,box=null,tm=0,more={},cur=[],prevFocus=n
  return {open,close,isOpen:()=>!!el,flash,N}};
 Object.assign(EN,{"بحث":"Search"});
 const gsNav=(t,fn)=>{if(view!=='app')return false;A.tab(t);if(tab!==t)return false;if(fn)fn();return true};
-const gsSet=sel=>()=>{if(!gsNav('account'))return;GSD.flash(()=>{const n=document.querySelector(sel);return n&&(n.closest('.set')||n)})};
+const gsSet=sel=>()=>{if(!gsNav('account'))return;GSD.flash(()=>{const n=document.querySelector(sel);const dg=n&&n.closest('details');if(dg&&!dg.open){dg.open=true;SG[dg.dataset.g]=true}return n&&(n.closest('.set')||n)})};
 const GSD=gsMake({app:'Dawakhana',lang:()=>isEN()?'en':'ar',esc,icon:I.search,x:I.x,groups:['data','sec','set'],ready:()=>view==='app'&&!document.getElementById('fkg'),
  sec(){const L=(a,e)=>isEN()?e:a;return [
   {g:'sec',ic:I.home,t:L('الرئيسية','Home'),s:L('جرعات اليوم والتنبيهات','Today’s doses and alerts'),k:'الرئيسيه home اليوم today',go:()=>gsNav('home')},
